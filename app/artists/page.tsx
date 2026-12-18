@@ -57,7 +57,7 @@ export default function ArtistsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center text-orange-500 uppercase text-xs font-black tracking-widest">
+      <div className="min-h-screen bg-black flex items-center justify-center text-orange-500 text-xs font-medium">
         Loading artists…
       </div>
     );
@@ -66,7 +66,7 @@ export default function ArtistsPage() {
   return (
     <div className="p-8 bg-black min-h-screen text-white">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-4xl font-black uppercase italic tracking-tighter mb-12">
+        <h1 className="text-xl font-bold tracking-tight mb-12">
           Artists
         </h1>
 
@@ -90,12 +90,12 @@ export default function ArtistsPage() {
               </div>
 
               {/* Artist Name */}
-              <h3 className="font-black uppercase italic text-sm truncate w-full group-hover:text-orange-500 transition-colors">
+              <h3 className="font-semibold text-xs truncate w-full group-hover:text-orange-500 transition-colors">
                 {artist.name}
               </h3>
 
               {/* Song Count Badge */}
-              <p className="text-[10px] text-zinc-500 uppercase font-black tracking-widest mt-1">
+              <p className="text-xs text-zinc-400 font-normal mt-1">
                 {artist.songCount} {artist.songCount === 1 ? "Song" : "Songs"}
               </p>
             </Link>

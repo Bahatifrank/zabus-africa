@@ -44,11 +44,11 @@ export default function SignUpPage() {
   return (
     <div className="min-h-screen bg-black flex flex-col items-center justify-center p-6 text-white">
       <div className="w-full max-w-md bg-[#0a0a0a] border border-white/5 p-10 rounded-[3rem] shadow-2xl">
-        <h1 className="text-4xl font-black italic uppercase tracking-tighter mb-2 text-center">
+        <h1 className="text-xl font-bold tracking-tight mb-2 text-center">
           Join Zabus
         </h1>
 
-        <p className="text-zinc-500 text-[10px] font-black uppercase tracking-widest text-center mb-8">
+        <p className="text-zinc-400 text-xs font-normal tracking-normal text-center mb-8">
           Create an account to start your library
         </p>
 
@@ -57,7 +57,7 @@ export default function SignUpPage() {
           <input
             type="text"
             placeholder="Username"
-            className="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:outline-none focus:border-orange-500 transition-all font-bold text-sm text-white"
+            className="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:outline-none focus:border-orange-500 transition-all font-normal text-xs text-white"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
@@ -66,7 +66,7 @@ export default function SignUpPage() {
           <input
             type="email"
             placeholder="Email Address"
-            className="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:outline-none focus:border-orange-500 transition-all font-bold text-sm text-white"
+            className="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:outline-none focus:border-orange-500 transition-all font-normal text-xs text-white"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -75,7 +75,7 @@ export default function SignUpPage() {
           <input
             type="password"
             placeholder="Password"
-            className="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:outline-none focus:border-orange-500 transition-all font-bold text-sm text-white"
+            className="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:outline-none focus:border-orange-500 transition-all font-normal text-xs text-white"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -83,26 +83,26 @@ export default function SignUpPage() {
 
           <button
             disabled={loading}
-            className="w-full bg-orange-500 text-black font-black py-4 rounded-2xl uppercase tracking-widest text-xs hover:scale-[1.02] transition-all disabled:opacity-50 shadow-lg shadow-orange-500/20"
+            className="w-full bg-orange-500 text-black font-semibold py-4 rounded-2xl tracking-wide text-xs hover:scale-[1.02] transition-all disabled:opacity-50 shadow-lg shadow-orange-500/20"
           >
-            {loading ? "CREATING..." : "CREATE ACCOUNT"}
+            {loading ? "Creating..." : "Create Account"}
           </button>
 
         </form>
 
         {message && (
-          <p className="mt-6 text-orange-500 text-[10px] font-black uppercase text-center bg-orange-500/10 py-2 rounded-lg">
+          <p className="mt-6 text-orange-500 text-xs font-medium text-center bg-orange-500/10 py-2 rounded-lg">
             {message}
           </p>
         )}
 
-        <p className="mt-8 text-center text-zinc-500 text-[10px] font-black uppercase tracking-widest">
+        <p className="mt-8 text-center text-zinc-400 text-xs font-normal tracking-normal">
           Already have an account?{" "}
           <Link
             href="/login"
-            className="text-white hover:text-orange-500 underline underline-offset-4"
+            className="text-white hover:text-orange-500 font-medium underline underline-offset-4"
           >
-            SIGN IN
+            Sign In
           </Link>
         </p>
       </div>

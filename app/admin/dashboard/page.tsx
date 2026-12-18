@@ -67,10 +67,10 @@ export default function AdminDashboard() {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <div className="h-2 w-2 bg-orange-500 rounded-full animate-pulse" />
-              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-orange-500">System Live</span>
+              <span className="text-xs font-semibold tracking-wide text-orange-500">System Live</span>
             </div>
-            <h1 className="text-5xl font-black italic uppercase tracking-tighter">Admin Command</h1>
-            <p className="text-zinc-500 text-xs font-bold uppercase tracking-widest mt-2">
+            <h1 className="text-xl font-bold tracking-tight">Admin Command</h1>
+            <p className="text-zinc-400 text-xs font-normal mt-2">
                Reviewing {pendingSongs.length} tracks in queue
             </p>
           </div>
@@ -85,7 +85,7 @@ export default function AdminDashboard() {
         {/* QUEUE LISTING */}
         <div className="space-y-4">
           {loading && pendingSongs.length === 0 ? (
-            <div className="py-20 text-center animate-pulse font-black italic text-zinc-700">SCANNING DATABASE...</div>
+            <div className="py-20 text-center animate-pulse font-medium text-xs text-zinc-400">Scanning database...</div>
           ) : pendingSongs.map((song) => (
             <div key={song.id} className="bg-[#0a0a0a] border border-white/5 p-6 rounded-[2.5rem] flex flex-col md:flex-row gap-8 items-center hover:border-white/10 transition-all">
               
@@ -97,7 +97,7 @@ export default function AdminDashboard() {
                   <img src={song.cover_url} className="w-full h-full object-cover opacity-80" />
                 )}
                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <a href={song.media_url} target="_blank" rel="noreferrer" className="text-[10px] bg-white text-black px-6 py-2 rounded-full font-black uppercase tracking-widest">
+                  <a href={song.media_url} target="_blank" rel="noreferrer" className="text-xs bg-white text-black px-6 py-2 rounded-full font-semibold tracking-wide">
                     Preview Media
                   </a>
                 </div>
@@ -107,23 +107,23 @@ export default function AdminDashboard() {
               <div className="flex-1 text-center md:text-left">
                 <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
                   {song.media_type === 'video' ? <VideoIcon size={14} className="text-orange-500" /> : <Music size={14} className="text-zinc-500" />}
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">{song.media_type}</span>
+                  <span className="text-xs font-medium text-zinc-400">{song.media_type}</span>
                 </div>
-                <h3 className="text-2xl font-black uppercase italic tracking-tighter text-white">{song.title}</h3>
-                <p className="text-zinc-500 font-bold uppercase text-xs tracking-widest mt-1">{song.artist_name}</p>
+                <h3 className="text-sm font-semibold tracking-tight text-white">{song.title}</h3>
+                <p className="text-zinc-400 font-normal text-xs mt-1">{song.artist_name}</p>
               </div>
 
               {/* ACTION BUTTONS */}
               <div className="flex gap-3 w-full md:w-auto">
                 <button 
                   onClick={() => updateStatus(song.id, 'approved')}
-                  className="flex-1 md:flex-none bg-orange-500 text-black px-8 py-4 rounded-[1.5rem] font-black text-[10px] uppercase tracking-widest hover:bg-orange-400 transition-all hover:scale-105 active:scale-95"
+                  className="flex-1 md:flex-none bg-orange-500 text-black px-8 py-4 rounded-[1.5rem] font-semibold text-xs tracking-wide hover:bg-orange-400 transition-all hover:scale-105 active:scale-95"
                 >
                   Approve
                 </button>
                 <button 
                   onClick={() => updateStatus(song.id, 'rejected')}
-                  className="flex-1 md:flex-none bg-white/5 text-white px-8 py-4 rounded-[1.5rem] font-black text-[10px] uppercase tracking-widest hover:bg-red-600 transition-all hover:scale-105 active:scale-95 border border-white/5"
+                  className="flex-1 md:flex-none bg-white/5 text-white px-8 py-4 rounded-[1.5rem] font-semibold text-xs tracking-wide hover:bg-red-600 transition-all hover:scale-105 active:scale-95 border border-white/5"
                 >
                   Reject
                 </button>
@@ -138,8 +138,8 @@ export default function AdminDashboard() {
                   <Check className="text-orange-500" size={32} />
                 </div>
               </div>
-              <p className="text-zinc-500 font-black italic uppercase tracking-[0.2em] text-xs">Queue Clear</p>
-              <p className="text-[10px] text-zinc-700 mt-2 uppercase">All tracks have been reviewed</p>
+              <p className="text-zinc-400 font-medium text-xs">Queue Clear</p>
+              <p className="text-xs text-zinc-500 font-normal mt-2">All tracks have been reviewed</p>
             </div>
           )}
         </div>

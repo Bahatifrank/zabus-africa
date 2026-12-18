@@ -3,13 +3,50 @@ import { useRouter } from "next/navigation";
 import { usePlayerStore } from "@/app/store/usePlayerStore";
 import { 
   Play, Pause, SkipForward, SkipBack, Volume2, X, Maximize2, Minimize2,
-  Shuffle, Repeat, Loader2, Eye, Heart, MessageSquare, Send, Download, Lock 
+  Shuffle, Repeat, Loader2, Eye, Heart, MessageSquare, Send, Download, Lock,
+  Music, Video
 } from "lucide-react";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { createClient } from "@/utils/supabase/client";
 import Link from "next/link";
+
+// -------------------------------------------------------------
+// MP4 -> MP3 CONVERTER (ffmpeg.wasm, runs in the browser)
+// Loaded lazily, only the first time a user picks "Audio (MP3)"
+// -------------------------------------------------------------
+let ffmpegInstance: any = null;
+
+async function getFFmpeg() {
+  if (ffmpegInstance) return ffmpegInstance;
+  const { FFmpeg } = await import("@ffmpeg/ffmpeg");
+  const { toBlobURL } = await import("@ffmpeg/util");
+  const ff = new FFmpeg();
+  const base = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+  await ff.load({
+    coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, "text/javascript"),
+    wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm"),
+  });
+  ffmpegInstance = ff;
+  return ff;
+}
+
+function saveBlob(blob: Blob, filename: string) {
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => window.URL.revokeObjectURL(url), 5000);
+}
+
+// Auto-hide tuning for the bottom player bar (desktop / mouse only)
+const BAR_REVEAL_ZONE_PX = 30;    // thin strip at the very bottom edge of the screen that reveals the bar
+const BAR_FIRST_HIDE_MS = 3000;   // how long the bar stays visible when a song starts
+const BAR_LEAVE_HIDE_MS = 800;    // how long after the cursor leaves the zone before the bar slides down
 
 export default function Player() {
   const { 
@@ -22,12 +59,12 @@ export default function Player() {
     setIsExpanded,
     playNext,
     playPrevious,
-    incrementView,
-    toggleLike
+    incrementView
   } = usePlayerStore();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const mediaRef = useRef<HTMLVideoElement>(null); 
+  const downloadMenuRef = useRef<HTMLDivElement>(null);
   const supabase = createClient();
   const [mounted, setMounted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -48,9 +85,131 @@ export default function Player() {
   // Auth Intercept State
   const [showAuthModal, setShowAuthModal] = useState(false);
 
+  // Like state (one like per user per song)
+  const [isLiked, setIsLiked] = useState(false);
+  const [isLiking, setIsLiking] = useState(false);
+
+  // Download menu states
+  const [showDownloadMenu, setShowDownloadMenu] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadLabel, setDownloadLabel] = useState("");
+  const [downloadError, setDownloadError] = useState("");
+
+  // Auto-hiding bottom bar
+  const [isBarHidden, setIsBarHidden] = useState(false);
+  const barHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const keepBarOpenRef = useRef(false);
+  const barRef = useRef<HTMLDivElement>(null);
+
   const activeMediaUrl = currentSong?.audio_url || currentSong?.media_url;
 
   useEffect(() => { setMounted(true); }, []);
+
+  // Close download menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (downloadMenuRef.current && !downloadMenuRef.current.contains(e.target as Node)) {
+        setShowDownloadMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // -------------------------------------------------------------
+  // AUTO-HIDE BOTTOM BAR
+  // Slides down out of the way, and slides back up when the cursor
+  // is moved to the bottom edge of the screen. Touch devices keep
+  // the bar visible all the time.
+  // -------------------------------------------------------------
+  useEffect(() => {
+    // Keep the bar open while the user is interacting with it
+    keepBarOpenRef.current = showDownloadMenu || isDownloading || isLoading;
+    if (keepBarOpenRef.current) setIsBarHidden(false);
+  }, [showDownloadMenu, isDownloading, isLoading]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !currentSong) return;
+
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!canHover) {
+      setIsBarHidden(false);
+      return;
+    }
+
+    const clearTimer = () => {
+      if (barHideTimer.current) {
+        clearTimeout(barHideTimer.current);
+        barHideTimer.current = null;
+      }
+    };
+
+    const scheduleHide = (delay: number) => {
+      clearTimer();
+      barHideTimer.current = setTimeout(() => {
+        barHideTimer.current = null;
+        if (!keepBarOpenRef.current) setIsBarHidden(true);
+      }, delay);
+    };
+
+    // Show the bar when a song starts, then tuck it away
+    setIsBarHidden(false);
+    scheduleHide(BAR_FIRST_HIDE_MS);
+
+    // True while the user is typing in a text box that is NOT part of the player
+    const isTypingOutsideBar = () => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el) return false;
+      const isTextField = el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable;
+      return isTextField && !barRef.current?.contains(el);
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const overBar = !!(target && barRef.current?.contains(target));
+      // Pointing at a text box (or anything marked data-player-ignore) never reveals the bar
+      const overIgnored = !!target?.closest?.(
+        "input, textarea, select, [contenteditable='true'], [data-player-ignore]"
+      );
+      const atEdge = e.clientY >= window.innerHeight - BAR_REVEAL_ZONE_PX;
+
+      if (overBar || (atEdge && !overIgnored && !isTypingOutsideBar())) {
+        clearTimer();
+        setIsBarHidden(false);
+      } else if (!barHideTimer.current) {
+        scheduleHide(BAR_LEAVE_HIDE_MS);
+      }
+    };
+
+    // Cursor pushed off the very bottom of the window
+    const onLeaveWindow = (e: MouseEvent) => {
+      if (e.clientY >= window.innerHeight - 20 && !isTypingOutsideBar()) {
+        clearTimer();
+        setIsBarHidden(false);
+      }
+    };
+
+    // Clicking into a text box (chat, comments, search) tucks the bar away so it never covers what you type
+    const onFocusIn = (e: FocusEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (!el || barRef.current?.contains(el)) return;
+      if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable) {
+        clearTimer();
+        if (!keepBarOpenRef.current) setIsBarHidden(true);
+      }
+    };
+
+    window.addEventListener("mousemove", onMouseMove);
+    document.documentElement.addEventListener("mouseleave", onLeaveWindow);
+    document.addEventListener("focusin", onFocusIn);
+
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      document.documentElement.removeEventListener("mouseleave", onLeaveWindow);
+      document.removeEventListener("focusin", onFocusIn);
+      clearTimer();
+    };
+  }, [currentSong?.id]);
 
   // Sync fullscreen status
   useEffect(() => {
@@ -77,6 +236,27 @@ export default function Player() {
     setHasIncrementedView(false);
     setIsSubscribed(false); 
     fetchComments();
+  }, [currentSong?.id]);
+
+  // Check whether the signed-in user already liked the current song
+  useEffect(() => {
+    const checkLiked = async () => {
+      setIsLiked(false);
+      if (!currentSong) return;
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data } = await supabase
+        .from("song_likes")
+        .select("song_id")
+        .eq("song_id", currentSong.id)
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      setIsLiked(!!data);
+    };
+    checkLiked();
   }, [currentSong?.id]);
 
   useEffect(() => {
@@ -327,26 +507,127 @@ export default function Player() {
     fetchComments();
   };
 
-  const handleDownload = async (e: React.MouseEvent) => {
-    e.stopPropagation(); 
-    if (!activeMediaUrl) return;
+  // -------------------------------------------------------------
+  // LIKES (one like per user, toggled through the toggle_song_like RPC)
+  // -------------------------------------------------------------
+  const handleLike = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!currentSong || isLiking) return;
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      setShowAuthModal(true);
+      return;
+    }
+
+    setIsLiking(true);
+    const { data, error } = await supabase.rpc("toggle_song_like", {
+      p_song_id: currentSong.id,
+    });
+    setIsLiking(false);
+
+    if (error) {
+      console.error("LIKE ERROR:", error);
+      return;
+    }
+
+    const result: any = Array.isArray(data) ? data[0] : data;
+    if (!result) return;
+
+    setIsLiked(!!result.new_liked);
+    usePlayerStore.setState((state: any) => ({
+      currentSong: state.currentSong
+        ? { ...state.currentSong, likes: result.new_likes }
+        : state.currentSong,
+    }));
+  };
+
+  // -------------------------------------------------------------
+  // 3. DOWNLOADS (MP4 direct, MP3 converted in-browser)
+  // -------------------------------------------------------------
+  const getBaseFileName = () => {
+    const safeTitle = (currentSong?.title || "song")
+      .replace(/[\\/:*?"<>|]/g, "")
+      .trim()
+      .replace(/\s+/g, "_");
+    return `${safeTitle}_Zabus`;
+  };
+
+  const handleToggleDownloadMenu = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isDownloading) return;
+    setDownloadError("");
+    setShowDownloadMenu((prev) => !prev);
+  };
+
+  const handleDownloadMp4 = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!activeMediaUrl || !currentSong) return;
+
+    setIsDownloading(true);
+    setDownloadError("");
+    setDownloadLabel("Downloading video...");
 
     try {
       const response = await fetch(activeMediaUrl);
+      if (!response.ok) throw new Error("Fetch failed");
       const blob = await response.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-      
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      const fileName = `${currentSong.title.replace(/\s+/g, "_")}_Zabus.mp4`; 
-      link.download = fileName;
-
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(blobUrl);
+      saveBlob(blob, `${getBaseFileName()}.mp4`);
+      setShowDownloadMenu(false);
     } catch (error) {
       window.open(activeMediaUrl, "_blank");
+      setShowDownloadMenu(false);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  const handleDownloadMp3 = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!activeMediaUrl || !currentSong) return;
+
+    setIsDownloading(true);
+    setDownloadError("");
+    setDownloadLabel("Preparing converter...");
+
+    let ff: any = null;
+    const onProgress = ({ progress }: { progress: number }) => {
+      const pct = Math.min(100, Math.max(0, Math.round(progress * 100)));
+      setDownloadLabel(`Converting ${pct}%`);
+    };
+
+    try {
+      const { fetchFile } = await import("@ffmpeg/util");
+      ff = await getFFmpeg();
+      ff.on("progress", onProgress);
+
+      setDownloadLabel("Fetching audio...");
+      await ff.writeFile("input.mp4", await fetchFile(activeMediaUrl));
+
+      setDownloadLabel("Converting 0%");
+      await ff.exec([
+        "-i", "input.mp4",
+        "-vn",
+        "-c:a", "libmp3lame",
+        "-b:a", "192k",
+        "-metadata", `title=${currentSong.title || ""}`,
+        "-metadata", `artist=${currentSong.artist_name || "Zabus Africa"}`,
+        "output.mp3",
+      ]);
+
+      const data = await ff.readFile("output.mp3");
+      const blob = new Blob([data as unknown as BlobPart], { type: "audio/mpeg" });
+      saveBlob(blob, `${getBaseFileName()}.mp3`);
+
+      await ff.deleteFile("input.mp4");
+      await ff.deleteFile("output.mp3");
+      setShowDownloadMenu(false);
+    } catch (error) {
+      console.error("MP3 conversion failed:", error);
+      setDownloadError("Conversion failed. Try MP4 instead.");
+    } finally {
+      if (ff) ff.off("progress", onProgress);
+      setIsDownloading(false);
     }
   };
 
@@ -362,10 +643,10 @@ export default function Player() {
           >
             {/* Header */}
             <div className="h-16 px-4 md:px-6 flex items-center justify-between bg-zinc-950 border-b border-white/5 flex-shrink-0">
-              <span className="text-orange-500 font-black italic tracking-tighter uppercase text-sm md:text-base">ZABUS</span>
+              <span className="text-orange-500 font-bold tracking-tight text-sm">Zabus</span>
               <button 
                 onClick={handleMinimize} 
-                className="bg-orange-500 hover:bg-orange-600 px-4 py-1.5 rounded-full text-white text-[10px] md:text-xs font-black uppercase flex items-center gap-2 transition-colors shadow-lg cursor-pointer"
+                className="bg-orange-500 hover:bg-orange-600 px-4 py-1.5 rounded-full text-white text-xs font-semibold flex items-center gap-2 transition-colors shadow-lg cursor-pointer"
               >
                 Minimize <X size={16} />
               </button>
@@ -378,7 +659,7 @@ export default function Player() {
                    {isLoading && (
                      <div className="flex flex-col items-center gap-4">
                         <Loader2 className="animate-spin text-orange-500 w-12 h-12" />
-                        <span className="text-white/50 font-black uppercase tracking-widest text-[10px] animate-pulse">loading...</span>
+                        <span className="text-zinc-400 font-normal text-xs animate-pulse">loading...</span>
                      </div>
                    )}
                 </div>
@@ -387,38 +668,36 @@ export default function Player() {
                 <div className="flex-1 flex flex-col gap-4 min-w-[300px] lg:max-w-[450px] h-full overflow-hidden">
                   <div className="bg-zinc-900/80 p-4 md:p-6 rounded-2xl md:rounded-3xl border border-white/5 flex justify-between items-center flex-shrink-0">
                     <div className="truncate pr-4">
-                      <h2 className={`text-xl md:text-2xl font-black italic uppercase truncate ${isLoading ? 'animate-pulse text-zinc-600' : 'text-white'}`}>
+                      <h2 className={`text-lg md:text-xl font-bold truncate ${isLoading ? 'animate-pulse text-zinc-500' : 'text-white'}`}>
                         {isLoading ? "Assembling Track..." : currentSong.title}
                       </h2>
-                      <p className="text-orange-500 font-bold uppercase text-[10px] md:text-xs tracking-widest">{currentSong.artist_name}</p>
+                      <p className="text-orange-500 font-medium text-xs truncate">{currentSong.artist_name}</p>
                     </div>
 
                     <div className="flex gap-4 border-l border-white/10 pl-4 flex-shrink-0">
                       <div className="flex flex-col items-center">
                         <div className="flex items-center gap-1.5 text-zinc-400">
                           <Eye size={16} className="md:size-[18px]" />
-                          <span className="font-black text-xs md:text-sm">{currentSong.views ? currentSong.views.toLocaleString() : 0}</span>
+                          <span className="font-semibold text-xs">{currentSong.views ? currentSong.views.toLocaleString() : 0}</span>
                         </div>
-                        <span className="text-[7px] md:text-[8px] text-zinc-500 uppercase font-bold tracking-tighter">Views</span>
+                        <span className="text-xs text-zinc-400 font-normal">Views</span>
                       </div>
 
                       <button 
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleLike(currentSong.id, currentSong.likes || 0);
-                        }}
+                        onClick={handleLike}
+                        disabled={isLiking}
                         className="flex flex-col items-center group"
                       >
                         <div className="flex items-center gap-1.5 text-zinc-400 group-hover:text-red-500 transition-colors">
                           <Heart 
                             size={16} 
                             className={`md:size-[18px] group-active:scale-125 transition-transform ${
-                              (currentSong.likes > 0) ? "fill-red-500 text-red-500" : ""
+                              isLiked ? "fill-red-500 text-red-500" : ""
                             }`} 
                           />
-                          <span className="font-black text-xs md:text-sm">{currentSong.likes ? currentSong.likes.toLocaleString() : 0}</span>
+                          <span className="font-semibold text-xs">{currentSong.likes ? currentSong.likes.toLocaleString() : 0}</span>
                         </div>
-                        <span className="text-[7px] md:text-[8px] text-zinc-500 uppercase font-bold tracking-tighter">Likes</span>
+                        <span className="text-xs text-zinc-400 font-normal">Likes</span>
                       </button>
                     </div>
                   </div>
@@ -426,14 +705,14 @@ export default function Player() {
                   {/* Comments Panel */}
                   <div className="bg-zinc-900/40 p-4 rounded-2xl border border-white/5 flex-1 flex flex-col overflow-hidden min-h-0">
                     <div className="border-b border-white/5 pb-2 mb-2 flex justify-between items-center flex-shrink-0">
-                      <span className="text-xs font-black tracking-widest text-zinc-400 uppercase">Comments</span>
-                      <span className="text-[10px] text-zinc-500 bg-white/5 px-2 py-0.5 rounded-full">{comments.length} chats</span>
+                      <span className="text-xs font-semibold text-zinc-400">Comments</span>
+                      <span className="text-xs text-zinc-400 bg-white/5 px-2 py-0.5 rounded-full">{comments.length} chats</span>
                     </div>
 
                     <div className="flex-1 overflow-y-auto pr-1 flex flex-col gap-2.5 mb-3 custom-scrollbar min-h-0">
                       {comments.map((comment) => (
                         <div key={comment.id} className="text-xs bg-white/5 p-2 rounded-xl border border-white/[0.02]">
-                          <span className="font-bold text-orange-400 block mb-0.5">@{comment.profiles?.username || "anonymous"}</span>
+                          <span className="font-semibold text-orange-400 block mb-0.5">@{comment.profiles?.username || "anonymous"}</span>
                           <p className="text-zinc-300 leading-relaxed">{comment.comment}</p>
                         </div>
                       ))}
@@ -445,7 +724,7 @@ export default function Player() {
                         value={commentInput}
                         onChange={(e) => setCommentInput(e.target.value)}
                         placeholder="Add your public comment..."
-                        className="bg-transparent border-none text-xs flex-1 px-2 py-1 text-white placeholder-zinc-600 focus:outline-none"
+                        className="bg-transparent border-none text-xs flex-1 px-2 py-1 text-white placeholder-zinc-500 focus:outline-none"
                       />
                       <button 
                         type="submit" 
@@ -476,7 +755,7 @@ export default function Player() {
           isFullscreen
           ? 'fixed inset-0 z-[99999998] w-full h-full rounded-none'
           : isMiniPlayer 
-            ? 'z-[99999998] bottom-24 right-4 md:right-8 w-64 md:w-80 aspect-video rounded-xl border-2 border-orange-500/80 bg-black shadow-orange-500/10 shadow-2xl' 
+            ? `z-[99999998] ${isBarHidden ? 'bottom-4' : 'bottom-24'} right-4 md:right-8 w-64 md:w-80 aspect-video rounded-xl border-2 border-orange-500/80 bg-black shadow-orange-500/10 shadow-2xl` 
             : isExpanded 
               ? 'z-[99999995] top-[80px] left-4 right-4 lg:left-[48px] lg:right-auto w-[calc(100%-32px)] lg:w-[calc(75%-72px)] h-auto aspect-video rounded-2xl md:rounded-3xl opacity-100' 
               : 'z-[-1] bottom-24 left-6 w-0 h-0 opacity-0 pointer-events-none'
@@ -499,7 +778,7 @@ export default function Player() {
         
         {isMiniPlayer && (
           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-between p-3 pointer-events-none">
-            <span className="text-[10px] text-white font-extrabold uppercase bg-black/70 px-2 py-1 rounded">Expand</span>
+            <span className="text-xs text-white font-semibold bg-black/70 px-2 py-1 rounded">Expand</span>
             <button 
               onClick={(e) => {
                 e.stopPropagation();
@@ -521,8 +800,22 @@ export default function Player() {
         )}
       </div>
 
-      {/* Persistent Audio Bar */}
-      <div className="fixed bottom-0 left-0 right-0 h-20 md:h-24 bg-black/95 border-t border-white/10 px-4 md:px-6 flex items-center justify-between z-[99999999] backdrop-blur-xl">
+      {/* Persistent Audio Bar (slides down when idle, slides up when the cursor reaches the bottom edge) */}
+      <div
+        ref={barRef}
+        onFocusCapture={() => setIsBarHidden(false)}
+        className={`fixed bottom-0 left-0 right-0 h-20 md:h-24 bg-black/95 border-t border-white/10 px-4 md:px-6 flex items-center justify-between z-[99999999] backdrop-blur-xl transition-transform duration-300 ease-in-out ${
+          isBarHidden ? "translate-y-[calc(100%-3px)]" : "translate-y-0"
+        }`}
+      >
+        {/* Thin progress line that stays visible while the bar is tucked away */}
+        <div
+          className={`absolute top-0 left-0 h-[3px] bg-orange-500 transition-opacity duration-300 pointer-events-none ${
+            isBarHidden ? "opacity-100" : "opacity-0"
+          }`}
+          style={{ width: `${(currentTime / (duration || 1)) * 100}%` }}
+        />
+
         <div className="flex items-center gap-3 md:gap-4 w-[30%] sm:w-[28%] md:w-[30%]">
           <div className="relative group flex-shrink-0">
             <img 
@@ -536,17 +829,17 @@ export default function Player() {
             {isLoading && <Loader2 size={16} className="absolute inset-0 m-auto animate-spin text-orange-500" />}
           </div>
           <div className="hidden sm:block truncate pr-2">
-            <h4 className={`text-[10px] md:text-xs font-bold truncate ${isLoading ? 'animate-pulse text-zinc-500' : 'text-white'}`}>
-              {isLoading ? "LOADING..." : currentSong.title}
+            <h4 className={`text-xs font-semibold truncate ${isLoading ? 'animate-pulse text-zinc-500' : 'text-white'}`}>
+              {isLoading ? "Loading..." : currentSong.title}
             </h4>
             
             <div className="flex items-center gap-2 mt-0.5 max-w-full">
-              <p className="text-[8px] md:text-[10px] text-zinc-500 font-bold uppercase truncate max-w-[60%]">
+              <p className="text-xs text-zinc-400 font-normal truncate max-w-[60%]">
                 {currentSong.artist_name}
               </p>
               <button 
                 onClick={handleToggleSubscribe}
-                className={`text-[7px] md:text-[9px] px-2 py-0.5 rounded-full transition-all duration-300 flex-shrink-0 font-extrabold uppercase tracking-tight ${
+                className={`text-xs px-2 py-0.5 rounded-full transition-all duration-300 flex-shrink-0 font-semibold ${
                   isSubscribed 
                     ? 'bg-zinc-800 text-zinc-400 border border-white/5' 
                     : 'bg-orange-500 hover:bg-orange-600 text-white'
@@ -610,9 +903,49 @@ export default function Player() {
 
         {/* Right Controls Bar */}
         <div className="w-[15%] sm:w-[22%] md:w-[30%] flex justify-end items-center gap-2 md:gap-4">
-            <button onClick={handleDownload} className="text-zinc-500 hover:text-white transition-colors">
-                <Download size={18} />
-            </button>
+            {/* Download button with MP3 / MP4 switcher */}
+            <div ref={downloadMenuRef} className="relative">
+              <button 
+                onClick={handleToggleDownloadMenu} 
+                className={`transition-colors ${showDownloadMenu || isDownloading ? 'text-orange-500' : 'text-zinc-500 hover:text-white'}`}
+                title="Download"
+              >
+                {isDownloading ? (
+                  <Loader2 size={18} className="animate-spin text-orange-500" />
+                ) : (
+                  <Download size={18} />
+                )}
+              </button>
+
+              {(showDownloadMenu || isDownloading) && (
+                <div 
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute bottom-full right-0 mb-4 w-48 rounded-xl border border-white/10 bg-zinc-950 p-1.5 shadow-2xl z-[100000000]"
+                >
+                  {isDownloading ? (
+                    <p className="px-3 py-2 text-xs text-zinc-300 animate-pulse">{downloadLabel}</p>
+                  ) : (
+                    <>
+                      <button
+                        onClick={handleDownloadMp3}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-white hover:bg-white/10 transition-colors"
+                      >
+                        <Music size={15} className="text-orange-500" /> Audio (MP3)
+                      </button>
+                      <button
+                        onClick={handleDownloadMp4}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-white hover:bg-white/10 transition-colors"
+                      >
+                        <Video size={15} className="text-orange-500" /> Video (MP4)
+                      </button>
+                      {downloadError && (
+                        <p className="px-3 py-1.5 text-xs text-red-400">{downloadError}</p>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
 
             <button 
                 onClick={toggleFullscreen}
@@ -657,7 +990,7 @@ export default function Player() {
               className="bg-[#0a0a0a] border border-white/10 w-full max-w-md rounded-[2.5rem] p-8 sm:p-12 shadow-[0_0_50px_rgba(249,115,22,0.15)] relative"
             >
               <div className="flex justify-between items-center mb-8">
-                <h2 className="text-2xl font-black italic uppercase text-orange-500 tracking-tighter">
+                <h2 className="text-xl font-bold text-orange-500 tracking-tight">
                   Access Denied
                 </h2>
                 <button onClick={() => setShowAuthModal(false)} className="text-zinc-500 hover:text-white transition-all">
@@ -666,13 +999,13 @@ export default function Player() {
               </div>
               <div className="text-center py-4">
                 <Lock className="text-orange-500 mx-auto mb-5 animate-bounce" size={44} />
-                <p className="font-bold text-zinc-400 mb-8 px-2 text-xs sm:text-sm uppercase tracking-widest leading-relaxed">
-                  Login to join the community and post public comments
+                <p className="font-normal text-zinc-400 mb-8 px-2 text-xs sm:text-sm leading-relaxed">
+                  Login to join the community, like songs and post public comments
                 </p>
                 <Link 
                   href="/login" 
                   onClick={() => setShowAuthModal(false)}
-                  className="block w-full bg-white text-black font-black text-xs uppercase tracking-[0.2em] py-4 rounded-xl hover:bg-orange-500 hover:text-white transition-all text-center"
+                  className="block w-full bg-white text-black font-semibold text-xs tracking-wide py-4 rounded-xl hover:bg-orange-500 hover:text-white transition-all text-center"
                 >
                   Sign In Now
                 </Link>

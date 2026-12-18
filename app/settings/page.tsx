@@ -187,342 +187,342 @@ export default function SettingsPage() {
   }
 
   const activeTab = TABS.find((t) => t.id === tab);
-  const showSidebar = !isMobile || tab === null;
-  const showContent = tab !== null;
   const headerLabel = isMobile && tab !== null ? activeTab?.label ?? "Settings" : "Settings";
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 py-6 text-white">
+    <div className="w-full max-w-5xl mr-auto px-3 sm:px-4 md:px-6 py-4 md:py-6 text-white">
       <div className="flex items-center gap-3 mb-6">
-        {isMobile && tab !== null && (
+        {tab !== null && (
           <button
             onClick={() => setTab(null)}
-            className="text-zinc-400 hover:text-white p-1 shrink-0"
+            className="md:hidden text-zinc-400 hover:text-white p-1 shrink-0"
             aria-label="Back to settings menu"
           >
             <ArrowLeft size={20} />
           </button>
         )}
-        <h1 className="text-2xl md:text-4xl font-black italic uppercase tracking-tighter">
-          {headerLabel}
-        </h1>
+        <h1 className="text-xl font-bold tracking-tight">{headerLabel}</h1>
       </div>
 
-      <div className="flex gap-6 items-start">
-        {showSidebar && (
-          <div className="flex flex-col w-full md:w-52 shrink-0 gap-1">
-            {TABS.map((t) => {
-              const Icon = t.icon;
-              const isActive = tab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setTab(t.id)}
-                  className={`flex items-center justify-between gap-3 w-full px-4 py-3.5 rounded-xl text-sm font-bold uppercase tracking-tight transition-all text-left ${
-                    isActive
-                      ? "bg-orange-500/10 text-orange-500 border-r-4 border-orange-500 rounded-r-none"
-                      : t.id === "danger"
-                      ? "text-red-500/70 hover:text-red-500 hover:bg-red-500/10"
-                      : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Icon size={18} className="shrink-0" />
-                    <span>{t.label}</span>
-                  </div>
-                  <ChevronRight size={16} className="md:hidden text-zinc-600" />
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {showContent && (
-          <div className="flex-1 w-full min-w-0 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-5 md:p-8">
-            {tab === "profile" && (
-              <div className="space-y-6">
-                <h2 className="text-lg font-black uppercase hidden md:block">Profile</h2>
-
-                <div className="flex items-center gap-4">
-                  <div className="relative shrink-0">
-                    {avatarUploading ? (
-                      <div className="w-20 h-20 rounded-full bg-zinc-800 flex items-center justify-center">
-                        <Loader2 className="animate-spin text-orange-500" size={24} />
-                      </div>
-                    ) : avatarUrl ? (
-                      <img
-                        src={avatarUrl}
-                        className="w-20 h-20 rounded-full object-cover border-2 border-orange-500"
-                        alt="Avatar"
-                      />
-                    ) : (
-                      <div className="w-20 h-20 rounded-full bg-orange-500 flex items-center justify-center font-black text-black text-2xl">
-                        {username?.charAt(0)?.toUpperCase() ||
-                          user?.email?.charAt(0)?.toUpperCase() ||
-                          "?"}
-                      </div>
-                    )}
-                    <button
-                      onClick={() => fileInputRef.current?.click()}
-                      className="absolute bottom-0 right-0 bg-orange-500 rounded-full p-1.5 text-black hover:bg-orange-600"
-                    >
-                      <Camera size={14} />
-                    </button>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="font-bold truncate">{username || user?.email}</p>
-                    <button
-                      onClick={() => fileInputRef.current?.click()}
-                      className="text-xs text-orange-500 font-bold hover:underline mt-1 block"
-                    >
-                      Change photo
-                    </button>
-                  </div>
-
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) uploadAvatar(f);
-                    }}
-                  />
+      <div className="flex flex-col md:flex-row gap-4 md:gap-6 items-start">
+        <div
+          className={`${
+            tab !== null ? "hidden md:flex" : "flex"
+          } flex-col w-full md:w-52 shrink-0 gap-1`}
+        >
+          {TABS.map((t) => {
+            const Icon = t.icon;
+            const isActive = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={`flex items-center justify-between gap-3 w-full px-4 py-3.5 rounded-xl text-xs font-semibold transition-all text-left ${
+                  isActive
+                    ? "bg-orange-500/10 text-orange-500 border-r-4 border-orange-500 rounded-r-none"
+                    : t.id === "danger"
+                    ? "text-red-500/70 hover:text-red-500 hover:bg-red-500/10"
+                    : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Icon size={18} className="shrink-0" />
+                  <span>{t.label}</span>
                 </div>
+                <ChevronRight size={16} className="md:hidden text-zinc-600" />
+              </button>
+            );
+          })}
+        </div>
 
-                <div>
-                  <label className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-2 block">
-                    Display Name
-                  </label>
-                  <input
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Your name"
-                    className="w-full bg-zinc-800 border border-zinc-700 focus:border-orange-500 rounded-xl px-4 py-3 outline-none text-sm text-white placeholder-zinc-500"
-                  />
-                </div>
+        <div
+          className={`${
+            tab === null ? "hidden md:block" : "block"
+          } flex-1 w-full min-w-0 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-4 sm:p-5 md:p-8`}
+        >
+          {tab === "profile" && (
+            <div className="space-y-6">
+              <h2 className="text-base font-bold tracking-tight hidden md:block">Profile</h2>
 
-                <div>
-                  <label className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-2 block">
-                    Bio
-                  </label>
-                  <textarea
-                    value={bio}
-                    onChange={(e) => setBio(e.target.value)}
-                    placeholder="Tell people about yourself..."
-                    rows={3}
-                    className="w-full bg-zinc-800 border border-zinc-700 focus:border-orange-500 rounded-xl px-4 py-3 outline-none text-sm text-white placeholder-zinc-500 resize-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-2 block">
-                    Email
-                  </label>
-                  <input
-                    value={user?.email || ""}
-                    disabled
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-zinc-500 cursor-not-allowed"
-                  />
-                </div>
-
-                <button
-                  onClick={saveProfile}
-                  disabled={saving}
-                  className="w-full bg-orange-500 hover:bg-orange-600 disabled:opacity-50 py-3 rounded-xl font-black uppercase text-black text-sm flex items-center justify-center gap-2"
-                >
-                  {saving ? (
-                    <Loader2 size={16} className="animate-spin" />
-                  ) : saved ? (
-                    <Check size={16} />
-                  ) : null}
-                  {saved ? "Saved!" : saving ? "Saving..." : "Save Profile"}
-                </button>
-              </div>
-            )}
-
-            {tab === "theme" && (
-              <div className="space-y-6">
-                <h2 className="text-lg font-black uppercase hidden md:block">Theme</h2>
-                <p className="text-zinc-400 text-sm">Changes apply instantly across the app.</p>
-
-                <div className="grid grid-cols-1 gap-3">
-                  {THEMES.map((t) => (
-                    <button
-                      key={t.id}
-                      onClick={() => saveTheme(t.id)}
-                      className={`flex items-center gap-4 p-4 rounded-xl border-2 transition-all text-left ${
-                        theme === t.id
-                          ? "border-orange-500 bg-orange-500/5"
-                          : "border-zinc-800 hover:border-zinc-600"
-                      }`}
-                    >
-                      <div className={`w-10 h-10 rounded-full border border-white/10 shrink-0 ${t.dot}`} />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-black text-sm uppercase">{t.label}</p>
-                        <p className="text-xs text-zinc-400 mt-0.5">{t.description}</p>
-                      </div>
-                      {theme === t.id && <Check size={18} className="text-orange-500 shrink-0" />}
-                    </button>
-                  ))}
-                </div>
-
-                {saved && (
-                  <p className="text-green-500 text-sm font-bold flex items-center gap-2">
-                    <Check size={14} /> Theme saved!
-                  </p>
-                )}
-              </div>
-            )}
-
-            {tab === "password" && (
-              <div className="space-y-6">
-                <h2 className="text-lg font-black uppercase hidden md:block">Change Password</h2>
-
-                <div>
-                  <label className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-2 block">
-                    New Password
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPass ? "text" : "password"}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="At least 6 characters"
-                      className="w-full bg-zinc-800 border border-zinc-700 focus:border-orange-500 rounded-xl px-4 py-3 outline-none text-sm text-white placeholder-zinc-500 pr-12"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPass(!showPass)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400"
-                    >
-                      {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-black uppercase tracking-widest text-zinc-400 mb-2 block">
-                    Confirm Password
-                  </label>
-                  <input
-                    type={showPass ? "text" : "password"}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Repeat password"
-                    className="w-full bg-zinc-800 border border-zinc-700 focus:border-orange-500 rounded-xl px-4 py-3 outline-none text-sm text-white placeholder-zinc-500"
-                  />
-                </div>
-
-                {passError && <p className="text-red-500 text-sm font-bold">{passError}</p>}
-
-                <button
-                  onClick={changePassword}
-                  className="w-full bg-orange-500 hover:bg-orange-600 py-3 rounded-xl font-black uppercase text-black text-sm flex items-center justify-center gap-2"
-                >
-                  {passSaved ? (
-                    <>
-                      <Check size={16} /> Updated!
-                    </>
-                  ) : (
-                    "Update Password"
-                  )}
-                </button>
-              </div>
-            )}
-
-            {tab === "notifications" && (
-              <div className="space-y-6">
-                <h2 className="text-lg font-black uppercase hidden md:block">Notifications</h2>
-
-                {[
-                  {
-                    label: "Direct Messages",
-                    desc: "Get notified when someone messages you",
-                    value: notifMessages,
-                    set: setNotifMessages,
-                  },
-                  {
-                    label: "New Releases",
-                    desc: "Get updates when artists drop new music",
-                    value: notifReleases,
-                    set: setNotifReleases,
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex items-center justify-between p-4 bg-zinc-800/40 rounded-xl border border-zinc-800 gap-4"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-bold text-sm">{item.label}</p>
-                      <p className="text-zinc-400 text-xs mt-0.5">{item.desc}</p>
+              <div className="flex items-center gap-4">
+                <div className="relative shrink-0">
+                  {avatarUploading ? (
+                    <div className="w-20 h-20 rounded-full bg-zinc-800 flex items-center justify-center">
+                      <Loader2 className="animate-spin text-orange-500" size={24} />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => item.set(!item.value)}
-                      className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${
-                        item.value ? "bg-orange-500" : "bg-zinc-700"
-                      }`}
-                    >
-                      <span
-                        className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${
-                          item.value ? "translate-x-7" : "translate-x-1"
-                        }`}
-                      />
-                    </button>
-                  </div>
+                  ) : avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      className="w-20 h-20 rounded-full object-cover border-2 border-orange-500"
+                      alt="Avatar"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 rounded-full bg-orange-500 flex items-center justify-center font-semibold text-black text-lg">
+                      {username?.charAt(0)?.toUpperCase() ||
+                        user?.email?.charAt(0)?.toUpperCase() ||
+                        "?"}
+                    </div>
+                  )}
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="absolute bottom-0 right-0 bg-orange-500 rounded-full p-1.5 text-black hover:bg-orange-600"
+                  >
+                    <Camera size={14} />
+                  </button>
+                </div>
+
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm truncate">{username || user?.email}</p>
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="text-xs text-orange-500 font-medium hover:underline mt-1 block"
+                  >
+                    Change photo
+                  </button>
+                </div>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) uploadAvatar(f);
+                  }}
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-zinc-400 mb-2 block">
+                  Display Name
+                </label>
+                <input
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Your name"
+                  className="w-full bg-zinc-800 border border-zinc-700 focus:border-orange-500 rounded-xl px-4 py-3 outline-none text-xs font-normal text-white placeholder-zinc-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-zinc-400 mb-2 block">
+                  Bio
+                </label>
+                <textarea
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  placeholder="Tell people about yourself..."
+                  rows={3}
+                  className="w-full bg-zinc-800 border border-zinc-700 focus:border-orange-500 rounded-xl px-4 py-3 outline-none text-xs font-normal text-white placeholder-zinc-500 resize-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-zinc-400 mb-2 block">
+                  Email
+                </label>
+                <input
+                  value={user?.email || ""}
+                  disabled
+                  className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-xs font-normal text-zinc-400 cursor-not-allowed"
+                />
+              </div>
+
+              <button
+                onClick={saveProfile}
+                disabled={saving}
+                className="w-full bg-orange-500 hover:bg-orange-600 disabled:opacity-50 py-3 rounded-xl font-semibold text-black text-xs tracking-wide flex items-center justify-center gap-2"
+              >
+                {saving ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : saved ? (
+                  <Check size={16} />
+                ) : null}
+                {saved ? "Saved!" : saving ? "Saving..." : "Save Profile"}
+              </button>
+            </div>
+          )}
+
+          {tab === "theme" && (
+            <div className="space-y-6">
+              <h2 className="text-base font-bold tracking-tight hidden md:block">Theme</h2>
+              <p className="text-zinc-400 text-xs font-normal">Changes apply instantly across the app.</p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {THEMES.map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => saveTheme(t.id)}
+                    className={`flex items-center gap-4 p-4 rounded-xl border-2 transition-all text-left ${
+                      theme === t.id
+                        ? "border-orange-500 bg-orange-500/5"
+                        : "border-zinc-800 hover:border-zinc-600"
+                    }`}
+                  >
+                    <div className={`w-10 h-10 rounded-full border border-white/10 shrink-0 ${t.dot}`} />
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-xs">{t.label}</p>
+                      <p className="text-xs text-zinc-400 font-normal mt-0.5">{t.description}</p>
+                    </div>
+                    {theme === t.id && <Check size={18} className="text-orange-500 shrink-0" />}
+                  </button>
                 ))}
               </div>
-            )}
 
-            {tab === "danger" && (
-              <div className="space-y-6">
-                <h2 className="text-lg font-black uppercase text-red-500 hidden md:block">
-                  Danger Zone
-                </h2>
+              {saved && (
+                <p className="text-green-500 text-xs font-medium flex items-center gap-2">
+                  <Check size={14} /> Theme saved!
+                </p>
+              )}
+            </div>
+          )}
 
-                <div className="border border-red-500/20 bg-red-500/5 rounded-xl p-5 space-y-4">
-                  <div className="flex items-start gap-3">
-                    <AlertTriangle className="text-red-500 shrink-0 mt-0.5" size={20} />
-                    <div>
-                      <p className="font-bold text-sm text-red-400 uppercase">Delete Account</p>
-                      <p className="text-zinc-400 text-xs mt-1">
-                        This action is permanent and cannot be undone.
-                      </p>
-                    </div>
-                  </div>
+          {tab === "password" && (
+            <div className="space-y-6">
+              <h2 className="text-base font-bold tracking-tight hidden md:block">Change Password</h2>
 
-                  <div>
-                    <label className="text-xs font-bold uppercase tracking-widest text-zinc-400 mb-2 block">
-                      Type <span className="text-red-500">DELETE</span> to confirm
-                    </label>
-                    <input
-                      value={deleteConfirm}
-                      onChange={(e) => setDeleteConfirm(e.target.value)}
-                      placeholder="DELETE"
-                      className="w-full bg-zinc-900 border border-red-500/30 focus:border-red-500 rounded-xl px-4 py-3 outline-none text-sm text-white placeholder-zinc-600"
-                    />
-                  </div>
-
+              <div>
+                <label className="text-xs font-medium text-zinc-400 mb-2 block">
+                  New Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPass ? "text" : "password"}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="At least 6 characters"
+                    className="w-full bg-zinc-800 border border-zinc-700 focus:border-orange-500 rounded-xl px-4 py-3 outline-none text-xs font-normal text-white placeholder-zinc-500 pr-12"
+                  />
                   <button
-                    onClick={deleteAccount}
-                    disabled={deleteConfirm !== "DELETE" || deleting}
-                    className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-40 py-3 rounded-xl font-black uppercase text-white text-sm flex items-center justify-center gap-2"
+                    type="button"
+                    onClick={() => setShowPass(!showPass)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400"
                   >
-                    {deleting ? (
-                      <Loader2 size={16} className="animate-spin" />
-                    ) : (
-                      <Trash2 size={16} />
-                    )}
-                    {deleting ? "Deleting..." : "Delete Account"}
+                    {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
               </div>
-            )}
-          </div>
-        )}
+
+              <div>
+                <label className="text-xs font-medium text-zinc-400 mb-2 block">
+                  Confirm Password
+                </label>
+                <input
+                  type={showPass ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Repeat password"
+                  className="w-full bg-zinc-800 border border-zinc-700 focus:border-orange-500 rounded-xl px-4 py-3 outline-none text-xs font-normal text-white placeholder-zinc-500"
+                />
+              </div>
+
+              {passError && <p className="text-red-500 text-xs font-medium">{passError}</p>}
+
+              <button
+                onClick={changePassword}
+                className="w-full bg-orange-500 hover:bg-orange-600 py-3 rounded-xl font-semibold text-black text-xs tracking-wide flex items-center justify-center gap-2"
+              >
+                {passSaved ? (
+                  <>
+                    <Check size={16} /> Updated!
+                  </>
+                ) : (
+                  "Update Password"
+                )}
+              </button>
+            </div>
+          )}
+
+          {tab === "notifications" && (
+            <div className="space-y-6">
+              <h2 className="text-base font-bold tracking-tight hidden md:block">Notifications</h2>
+
+              {[
+                {
+                  label: "Direct Messages",
+                  desc: "Get notified when someone messages you",
+                  value: notifMessages,
+                  set: setNotifMessages,
+                },
+                {
+                  label: "New Releases",
+                  desc: "Get updates when artists drop new music",
+                  value: notifReleases,
+                  set: setNotifReleases,
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-between p-4 bg-zinc-800/40 rounded-xl border border-zinc-800 gap-4"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-xs">{item.label}</p>
+                    <p className="text-zinc-400 text-xs font-normal mt-0.5">{item.desc}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => item.set(!item.value)}
+                    className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${
+                      item.value ? "bg-orange-500" : "bg-zinc-700"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${
+                        item.value ? "translate-x-7" : "translate-x-1"
+                      }`}
+                    />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab === "danger" && (
+            <div className="space-y-6">
+              <h2 className="text-base font-bold tracking-tight text-red-500 hidden md:block">
+                Danger Zone
+              </h2>
+
+              <div className="border border-red-500/20 bg-red-500/5 rounded-xl p-5 space-y-4">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="text-red-500 shrink-0 mt-0.5" size={20} />
+                  <div>
+                    <p className="font-semibold text-xs text-red-400">Delete Account</p>
+                    <p className="text-zinc-400 text-xs font-normal mt-1">
+                      This action is permanent and cannot be undone.
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-medium text-zinc-400 mb-2 block">
+                    Type <span className="text-red-500 font-semibold">DELETE</span> to confirm
+                  </label>
+                  <input
+                    value={deleteConfirm}
+                    onChange={(e) => setDeleteConfirm(e.target.value)}
+                    placeholder="DELETE"
+                    className="w-full bg-zinc-900 border border-red-500/30 focus:border-red-500 rounded-xl px-4 py-3 outline-none text-xs font-normal text-white placeholder-zinc-600"
+                  />
+                </div>
+
+                <button
+                  onClick={deleteAccount}
+                  disabled={deleteConfirm !== "DELETE" || deleting}
+                  className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-40 py-3 rounded-xl font-semibold text-white text-xs tracking-wide flex items-center justify-center gap-2"
+                >
+                  {deleting ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : (
+                    <Trash2 size={16} />
+                  )}
+                  {deleting ? "Deleting..." : "Delete Account"}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

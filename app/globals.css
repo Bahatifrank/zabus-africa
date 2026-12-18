@@ -387,3 +387,30 @@ h1 {
 .youtube-fullscreen-mode:hover .youtube-fullscreen-controls {
   opacity: 1;
 }
+/* ===== ADD to the END of app/globals.css (do not replace the file) ===== */
+
+/* Hide scrollbar (category chips) */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Slim dark scrollbar (page + sidebar) */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 106, 0, 0.6);
+}

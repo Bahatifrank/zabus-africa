@@ -45,22 +45,22 @@ export default function LoginPage() {
     <div className="flex items-center justify-center min-h-screen bg-black p-4">
       <div className="w-full max-w-md bg-zinc-900 p-10 rounded-[2.5rem] border border-zinc-800 shadow-2xl">
         <div className="text-center mb-10">
-          <h1 className="text-4xl font-black text-orange-500 italic tracking-tighter">
-            ZABUS<span className="text-white">.AFRICA</span>
+          <h1 className="text-xl font-bold text-orange-500 tracking-tight">
+            Zabus<span className="text-white">.Africa</span>
           </h1>
-          <p className="text-zinc-500 text-[10px] mt-2 font-black uppercase tracking-widest">
-            Welcome Back to the Sound
+          <p className="text-zinc-400 text-xs mt-2 font-normal">
+            Welcome back to the sound
           </p>
         </div>
         
         <form onSubmit={handleLogin} className="space-y-5">
           <div>
-            <label className="block text-[10px] font-black text-zinc-400 uppercase mb-2 ml-1 tracking-widest">
+            <label className="block text-xs font-medium text-zinc-400 mb-2 ml-1">
               Email Address
             </label>
             <input 
               type="email" 
-              className={`w-full bg-black border p-4 rounded-2xl text-white outline-none transition font-medium ${
+              className={`w-full bg-black border p-4 rounded-2xl text-white text-xs outline-none transition font-normal ${
                 errorStatus ? 'border-red-500' : 'border-zinc-800 focus:border-orange-500 focus:ring-1 focus:ring-orange-500'
               }`}
               placeholder="name@example.com"
@@ -71,12 +71,12 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-black text-zinc-400 uppercase mb-2 ml-1 tracking-widest">
+            <label className="block text-xs font-medium text-zinc-400 mb-2 ml-1">
               Password
             </label>
             <input 
               type="password" 
-              className={`w-full bg-black border p-4 rounded-2xl text-white outline-none transition font-medium ${
+              className={`w-full bg-black border p-4 rounded-2xl text-white text-xs outline-none transition font-normal ${
                 errorStatus ? 'border-red-500' : 'border-zinc-800 focus:border-orange-500 focus:ring-1 focus:ring-orange-500'
               }`}
               placeholder="••••••••"
@@ -88,22 +88,22 @@ export default function LoginPage() {
 
           <button 
             disabled={loading}
-            className={`w-full font-black py-4 rounded-2xl transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg uppercase text-xs tracking-widest ${
+            className={`w-full font-semibold py-4 rounded-2xl transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg text-xs tracking-wide ${
               errorStatus 
                 ? "bg-red-600 text-white animate-shake shadow-red-500/20" 
                 : "bg-orange-500 hover:bg-orange-400 text-black shadow-orange-500/20"
             }`}
           >
-            {loading ? "AUTHENTICATING..." : errorStatus ? "WRONG CREDENTIALS" : "SIGN IN"}
+            {loading ? "Authenticating..." : errorStatus ? "Wrong Credentials" : "Sign In"}
           </button>
         </form>
 
         <div className="mt-10 text-center border-t border-white/5 pt-8">
-          <p className="text-zinc-500 text-[10px] font-black uppercase tracking-widest">
+          <p className="text-zinc-400 text-xs font-normal">
             New to Zabus?{" "}
             <Link 
               href="/signup" 
-              className="text-white hover:text-orange-500 underline underline-offset-4 transition-colors ml-1"
+              className="text-white hover:text-orange-500 font-medium underline underline-offset-4 transition-colors ml-1"
             >
               Create an Account
             </Link>

@@ -131,8 +131,8 @@ export default function BookmarksPage() {
 
   if (loading) {
     return (
-      <div className="p-10 bg-black min-h-screen flex items-center justify-center text-orange-500 uppercase font-black text-xs tracking-[0.3em] animate-pulse">
-        LOADING FAVORITES...
+      <div className="p-10 bg-black min-h-screen flex items-center justify-center text-orange-500 font-medium text-xs animate-pulse">
+        Loading favorites...
       </div>
     );
   }
@@ -147,10 +147,10 @@ export default function BookmarksPage() {
           <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
         </Link>
         <div>
-          <h1 className="text-4xl sm:text-5xl font-black italic uppercase tracking-tighter">
+          <h1 className="text-xl font-bold tracking-tight">
             My Bookmarks
           </h1>
-          <p className="text-orange-500 font-bold uppercase tracking-[0.2em] text-[10px] mt-1">
+          <p className="text-orange-500 font-semibold text-xs mt-1">
             Your Favorite Sounds
           </p>
         </div>
@@ -197,17 +197,17 @@ export default function BookmarksPage() {
               <div className="mt-3 flex items-start gap-3 px-1">
                 {/* Mock Channel/Artist Avatar */}
                 <div className="h-9 w-9 rounded-full bg-zinc-800 border border-white/10 flex-shrink-0 overflow-hidden flex items-center justify-center">
-                  <span className="text-[10px] font-black text-orange-500 uppercase">
+                  <span className="text-xs font-semibold text-orange-500 uppercase">
                     {song.artist_name?.slice(0, 2) || "ZA"}
                   </span>
                 </div>
 
                 {/* Title & Meta Area */}
                 <div className="flex-1 min-w-0 pr-2">
-                  <h3 className="font-bold text-sm text-zinc-100 line-clamp-2 leading-tight tracking-tight mb-0.5">
+                  <h3 className="font-semibold text-sm text-zinc-100 line-clamp-2 leading-tight tracking-tight mb-0.5">
                     {song.title}
                   </h3>
-                  <p className="text-zinc-400 text-[11px] truncate font-medium">
+                  <p className="text-zinc-400 text-xs truncate font-normal">
                     {song.artist_name}
                   </p>
                 </div>
@@ -220,12 +220,12 @@ export default function BookmarksPage() {
           <div className="p-6 bg-white/5 rounded-full mb-6">
             <Music className="text-zinc-800" size={48} />
           </div>
-          <p className="font-bold uppercase tracking-[0.2em] text-xs text-zinc-600 mb-8">
+          <p className="font-medium text-xs text-zinc-400 mb-8">
             Your collection is empty
           </p>
           <Link
             href="/"
-            className="bg-orange-500 text-black font-black text-xs uppercase px-10 py-4 rounded-2xl hover:bg-orange-400 hover:scale-105 transition-all tracking-widest"
+            className="bg-orange-500 text-black font-semibold text-xs px-10 py-4 rounded-2xl hover:bg-orange-400 hover:scale-105 transition-all tracking-wide"
           >
             Discover Music
           </Link>
@@ -237,7 +237,7 @@ export default function BookmarksPage() {
         <div className="fixed inset-0 bg-black/95 backdrop-blur-2xl z-[99999] flex items-center justify-center p-4">
           <div className="bg-[#0a0a0a] border border-white/10 w-full max-w-md rounded-[2.5rem] sm:rounded-[3.5rem] p-8 sm:p-12 shadow-2xl">
             <div className="flex justify-between items-center mb-8">
-              <h2 className="text-2xl sm:text-3xl font-black italic uppercase text-orange-500 tracking-tighter">
+              <h2 className="text-xl font-bold text-orange-500 tracking-tight">
                 Access Denied
               </h2>
               <button onClick={() => setShowPlaylistModal(false)} className="text-zinc-500 hover:text-white transition-all">
@@ -246,10 +246,10 @@ export default function BookmarksPage() {
             </div>
             <div className="text-center py-6">
               <Lock className="text-orange-500 mx-auto mb-5" size={44} />
-              <p className="font-bold text-zinc-400 mb-6 px-4 text-xs sm:text-sm uppercase tracking-widest leading-relaxed">
+              <p className="font-normal text-zinc-400 mb-6 px-4 text-xs sm:text-sm leading-relaxed">
                 Login to curate your personal stadium collection
               </p>
-              <Link href="/login" className="block w-full bg-white text-black font-black text-xs uppercase tracking-[0.2em] py-4 rounded-xl hover:bg-orange-500 transition-all text-center">
+              <Link href="/login" className="block w-full bg-white text-black font-semibold text-xs tracking-wide py-4 rounded-xl hover:bg-orange-500 transition-all text-center">
                 Sign In Now
               </Link>
             </div>

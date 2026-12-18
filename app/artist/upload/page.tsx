@@ -118,35 +118,35 @@ export default function ArtistUpload() {
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-2">
             <div className="h-1 w-8 bg-orange-500 rounded-full" />
-            <span className="text-orange-500 font-black uppercase tracking-[0.3em] text-[10px]">Creator Hub</span>
+            <span className="text-orange-500 font-semibold tracking-wide text-xs">Creator Hub</span>
           </div>
-          <h1 className="text-4xl font-black text-white italic flex items-center gap-3 tracking-tighter uppercase">
-            <Upload className="text-orange-500" size={32} /> ZABUS STUDIO
+          <h1 className="text-2xl font-bold text-white flex items-center gap-3 tracking-tight">
+            <Upload className="text-orange-500" size={24} /> Zabus Studio
           </h1>
-          <p className="text-zinc-500 mt-2 text-sm">Upload MP3 audio or MP4 music videos to the platform.</p>
+          <p className="text-zinc-400 mt-2 text-xs font-normal">Upload MP3 audio or MP4 music videos to the platform.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-zinc-500 uppercase ml-1 tracking-widest">Track Title</label>
-              <input name="title" required className="w-full bg-[#181818] border border-zinc-800 rounded-2xl p-4 outline-none focus:border-orange-500 transition text-white text-sm font-bold placeholder:text-zinc-700" placeholder="e.g. Calm Down" />
+              <label className="text-xs font-medium text-zinc-400 ml-1">Track Title</label>
+              <input name="title" required className="w-full bg-[#181818] border border-zinc-800 rounded-2xl p-4 outline-none focus:border-orange-500 transition text-white text-xs font-normal placeholder:text-zinc-600" placeholder="e.g. Calm Down" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-zinc-500 uppercase ml-1 tracking-widest">Artist Name</label>
-              <input name="artist" required className="w-full bg-[#181818] border border-zinc-800 rounded-2xl p-4 outline-none focus:border-orange-500 transition text-white text-sm font-bold placeholder:text-zinc-700" placeholder="Stage Name" />
+              <label className="text-xs font-medium text-zinc-400 ml-1">Artist Name</label>
+              <input name="artist" required className="w-full bg-[#181818] border border-zinc-800 rounded-2xl p-4 outline-none focus:border-orange-500 transition text-white text-xs font-normal placeholder:text-zinc-600" placeholder="Stage Name" />
             </div>
           </div>
 
           {/* GENRE SELECTOR - STADIUM UI STYLE */}
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-zinc-500 uppercase ml-1 tracking-widest">Select Category / Genre</label>
+            <label className="text-xs font-medium text-zinc-400 ml-1">Select Category / Genre</label>
             <div className="relative">
               <select 
                 value={selectedGenre}
                 onChange={(e) => setSelectedGenre(e.target.value)}
-                className="w-full bg-[#181818] border border-zinc-800 rounded-2xl p-4 outline-none focus:border-orange-500 transition text-white text-sm font-bold appearance-none cursor-pointer"
+                className="w-full bg-[#181818] border border-zinc-800 rounded-2xl p-4 outline-none focus:border-orange-500 transition text-white text-xs font-medium appearance-none cursor-pointer"
               >
                 {GENRES.map((g) => (
                   <option key={g} value={g} className="bg-[#121212]">{g}</option>
@@ -164,7 +164,7 @@ export default function ArtistUpload() {
                   <div className="bg-orange-500/10 p-3 rounded-full mb-3">
                     <Music className="text-orange-500" size={24} />
                   </div>
-                  <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Audio/Video File</p>
+                  <p className="text-xs font-medium text-zinc-400">Audio/Video File</p>
                   <input type="file" name="media" accept="audio/*,video/*" required className="absolute inset-0 opacity-0 cursor-pointer" />
                </label>
             </div>
@@ -174,7 +174,7 @@ export default function ArtistUpload() {
                   <div className="bg-orange-500/10 p-3 rounded-full mb-3">
                     <ImageIcon className="text-orange-500" size={24} />
                   </div>
-                  <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Cover Artwork</p>
+                  <p className="text-xs font-medium text-zinc-400">Cover Artwork</p>
                   <input type="file" name="cover" accept="image/*" required className="absolute inset-0 opacity-0 cursor-pointer" />
                </label>
             </div>
@@ -182,13 +182,13 @@ export default function ArtistUpload() {
 
           <button 
             disabled={loading}
-            className="w-full bg-orange-500 hover:bg-white disabled:bg-zinc-800 text-black font-black py-5 rounded-2xl transition-all active:scale-95 flex items-center justify-center gap-3 tracking-[0.2em] text-xs shadow-xl shadow-orange-500/10"
+            className="w-full bg-orange-500 hover:bg-white disabled:bg-zinc-800 text-black font-semibold py-5 rounded-2xl transition-all active:scale-95 flex items-center justify-center gap-3 tracking-wide text-xs shadow-xl shadow-orange-500/10"
           >
-            {loading ? <Loader2 className="animate-spin" /> : "PUBLISH TO ZABUS"}
+            {loading ? <Loader2 className="animate-spin" /> : "Publish to Zabus"}
           </button>
 
           {status && (
-            <div className={`p-5 rounded-2xl text-[10px] font-black tracking-widest uppercase text-center border animate-in fade-in slide-in-from-top-2 ${
+            <div className={`p-5 rounded-2xl text-xs font-medium text-center border animate-in fade-in slide-in-from-top-2 ${
               status.includes("Error") 
               ? "bg-red-500/5 border-red-500/20 text-red-500" 
               : "bg-green-500/5 border-green-500/20 text-green-500"

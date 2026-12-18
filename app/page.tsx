@@ -145,11 +145,11 @@ function HeroCarousel() {
             <div className="relative z-20 h-full flex flex-col justify-end p-5 sm:p-8 md:p-12">
               <div className="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-3">
                 <div className="h-0.5 sm:h-1 w-6 sm:w-10 bg-orange-500 rounded-full" />
-                <span className="text-orange-500 font-black uppercase tracking-[0.2em] sm:tracking-[0.4em] text-[8px] sm:text-[10px]">
+                <span className="text-orange-500 font-semibold text-xs">
                   {slide.subtitle}
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-5xl md:text-7xl font-black italic tracking-tighter uppercase leading-none truncate">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight leading-tight truncate">
                 {slide.title}
               </h1>
             </div>
@@ -227,24 +227,24 @@ function SongCard({ song, queue, isLiked, onPlay, onBookmark, onAddToPlaylist }:
 
       <div className="mt-2 sm:mt-3 flex items-start gap-2 sm:gap-3 px-0.5 sm:px-1">
         <div className="h-7 w-7 sm:h-9 sm:w-9 rounded-full bg-zinc-800 border border-white/10 flex-shrink-0 overflow-hidden flex items-center justify-center">
-          <span className="text-[9px] sm:text-[10px] font-black text-orange-500 uppercase">
+          <span className="text-xs font-semibold text-orange-500 uppercase">
             {song.artist_name?.slice(0, 2) || "ZA"}
           </span>
         </div>
 
         <div className="flex-1 min-w-0 pr-1 sm:pr-2">
-          <h3 className="font-bold text-xs sm:text-sm text-zinc-100 line-clamp-2 leading-tight tracking-tight mb-0.5">
+          <h3 className="font-semibold text-xs sm:text-sm text-zinc-100 line-clamp-2 leading-tight tracking-tight mb-0.5">
             {song.title}
           </h3>
           
-          <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 text-[10px] sm:text-[11px] text-zinc-400 font-medium">
+          <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 text-xs text-zinc-400 font-normal">
             <Link href={`/artists/${encodeURIComponent(song.artist_name)}`}>
               <span className="hover:text-orange-500 transition-colors truncate block max-w-[90px] sm:max-w-[140px]">
                 {song.artist_name}
               </span>
             </Link>
-            <span className="text-zinc-600 text-[6px] sm:text-[8px]">•</span>
-            <span className="text-orange-500 text-[9px] sm:text-[10px] uppercase font-bold tracking-wider">
+            <span className="text-zinc-600 text-xs">•</span>
+            <span className="text-orange-500 text-xs font-medium">
               {song.genre || 'Mood'}
             </span>
           </div>
@@ -407,8 +407,8 @@ export default function HomePage() {
               <Sparkles className="text-orange-500 w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-2xl font-black italic uppercase tracking-tighter">Recommended For You</h2>
-              <p className="text-zinc-500 text-[9px] sm:text-[10px] uppercase tracking-widest mt-0.5">Based on your taste</p>
+              <h2 className="text-base sm:text-lg font-bold tracking-tight">Recommended For You</h2>
+              <p className="text-zinc-400 text-xs font-normal mt-0.5">Based on your taste</p>
             </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-6 px-1 sm:px-2">
@@ -430,14 +430,14 @@ export default function HomePage() {
           <div className="bg-orange-500/10 p-1.5 sm:p-2 rounded-lg sm:rounded-xl border border-orange-500/20">
             <Music2 className="text-orange-500 w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <h2 className="text-lg sm:text-2xl font-black italic uppercase tracking-tighter">Explore Categories</h2>
+          <h2 className="text-base sm:text-lg font-bold tracking-tight">Explore Categories</h2>
         </div>
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-3 sm:pb-6 px-1 sm:px-2">
           {GENRES.map((genre) => (
             <button
               key={genre}
               onClick={() => setActiveGenre(genre)}
-              className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-[13px] font-bold transition-all whitespace-nowrap border
+              className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap border
                 ${activeGenre === genre
                   ? "bg-white text-black border-white shadow-lg shadow-white/10 scale-105"
                   : "bg-[#121212] text-zinc-400 hover:bg-[#181818] border-white/5 hover:border-white/20"
@@ -456,7 +456,7 @@ export default function HomePage() {
             <div className="bg-orange-500/20 p-1.5 sm:p-2 rounded-lg">
               <Flame className="text-orange-500 w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <h2 className="text-lg sm:text-2xl font-black italic uppercase tracking-tighter">Match Day Trending</h2>
+            <h2 className="text-base sm:text-lg font-bold tracking-tight">Match Day Trending</h2>
           </div>
           {loading ? (
             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 px-1 sm:px-2">
@@ -483,7 +483,7 @@ export default function HomePage() {
           <div className="bg-orange-500/20 p-1.5 sm:p-2 rounded-lg">
             <Music2 className="text-orange-500 w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <h2 className="text-lg sm:text-2xl font-black italic uppercase tracking-tighter">
+          <h2 className="text-base sm:text-lg font-bold tracking-tight">
             {activeGenre === "All" ? "All Tracks" : `${activeGenre} Anthems`}
           </h2>
         </div>
@@ -505,7 +505,7 @@ export default function HomePage() {
         ) : (
           <div className="flex flex-col items-center justify-center py-16 sm:py-32 text-center bg-zinc-900/10 rounded-2xl sm:rounded-[3rem] border border-dashed border-white/5 mx-1 sm:mx-2">
             <AlertCircle className="text-zinc-800 mb-3 sm:mb-4 w-8 h-8 sm:w-12 sm:h-12" />
-            <p className="text-zinc-600 font-black italic uppercase tracking-widest text-xs sm:text-sm">No {activeGenre} tracks available</p>
+            <p className="text-zinc-400 font-medium text-xs sm:text-sm">No {activeGenre} tracks available</p>
           </div>
         )}
       </section>
@@ -515,7 +515,7 @@ export default function HomePage() {
         <div className="fixed inset-0 bg-black/95 backdrop-blur-2xl z-[99999] flex items-center justify-center p-3 sm:p-4">
           <div className="bg-[#0a0a0a] border border-white/10 w-full max-w-md rounded-3xl sm:rounded-[3.5rem] p-6 sm:p-12 shadow-2xl">
             <div className="flex justify-between items-center mb-6 sm:mb-10">
-              <h2 className="text-xl sm:text-3xl font-black italic uppercase text-orange-500 tracking-tighter">
+              <h2 className="text-lg sm:text-xl font-bold text-orange-500 tracking-tight">
                 {isUserSignedIn ? "Add to Library" : "Access Denied"}
               </h2>
               <button onClick={() => setShowPlaylistModal(false)} className="text-zinc-500 hover:text-white transition-all">
@@ -526,8 +526,8 @@ export default function HomePage() {
               {!isUserSignedIn ? (
                 <div className="text-center py-6 sm:py-10">
                   <Lock className="text-orange-500 mx-auto mb-4 sm:mb-6 w-8 h-8 sm:w-12 sm:h-12" />
-                  <p className="font-bold text-zinc-400 mb-6 sm:mb-8 px-2 sm:px-6 text-xs sm:text-sm uppercase tracking-widest leading-relaxed">Login to curate your personal stadium collection</p>
-                  <Link href="/login" className="block w-full bg-white text-black font-black text-xs uppercase tracking-[0.2em] py-3.5 sm:py-5 rounded-xl sm:rounded-2xl hover:bg-orange-500 transition-all">
+                  <p className="font-normal text-zinc-400 mb-6 sm:mb-8 px-2 sm:px-6 text-xs sm:text-sm leading-relaxed">Login to curate your personal stadium collection</p>
+                  <Link href="/login" className="block w-full bg-white text-black font-semibold text-xs tracking-wide py-3.5 sm:py-5 rounded-xl sm:rounded-2xl hover:bg-orange-500 transition-all">
                     Sign In Now
                   </Link>
                 </div>
@@ -546,7 +546,7 @@ export default function HomePage() {
                         "bg-zinc-900 border-transparent hover:border-orange-500/40 hover:bg-zinc-800"
                       }`}
                     >
-                      <span className="font-black uppercase text-[10px] sm:text-xs tracking-widest">
+                      <span className="font-semibold text-xs">
                         {isSuccess ? "Saved!" : isExists ? "In Collection" : playlist.title}
                       </span>
                       {isSuccess ? <Check size={18} /> : <PlusCircle size={18} className="text-zinc-700" />}
@@ -555,8 +555,8 @@ export default function HomePage() {
                 })
               ) : (
                 <div className="text-center py-8 sm:py-10 bg-zinc-900/50 rounded-2xl sm:rounded-3xl border border-dashed border-white/10">
-                  <p className="font-black uppercase tracking-widest text-[9px] sm:text-[10px] text-zinc-500 mb-4 sm:mb-6">No playlists found</p>
-                  <Link href="/playlists" className="bg-orange-500 text-black font-black text-[9px] sm:text-[10px] px-6 sm:px-10 py-3 sm:py-4 rounded-full uppercase">Create New</Link>
+                  <p className="font-normal text-xs text-zinc-400 mb-4 sm:mb-6">No playlists found</p>
+                  <Link href="/playlists" className="bg-orange-500 text-black font-semibold text-xs px-6 sm:px-10 py-3 sm:py-4 rounded-full">Create New</Link>
                 </div>
               )}
             </div>

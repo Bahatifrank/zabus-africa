@@ -99,14 +99,14 @@ export default function PlaylistsPage() {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <div className="h-1 w-10 bg-orange-500 rounded-full" />
-              <span className="text-orange-500 font-black uppercase tracking-[0.3em] text-[10px]">Your Vault</span>
+              <span className="text-orange-500 font-semibold tracking-wide text-xs">Your Vault</span>
             </div>
-            <h1 className="text-6xl font-black italic uppercase tracking-tighter">My Library</h1>
+            <h1 className="text-xl font-bold tracking-tight">My Library</h1>
           </div>
           {isUserSignedIn && (
             <button 
               onClick={() => setIsModalOpen(true)}
-              className="bg-orange-500 text-black font-black px-8 py-4 rounded-2xl uppercase text-xs tracking-widest hover:bg-white transition-all flex items-center gap-3 shadow-lg shadow-orange-500/20"
+              className="bg-orange-500 text-black font-semibold px-8 py-4 rounded-2xl text-xs tracking-wide hover:bg-white transition-all flex items-center gap-3 shadow-lg shadow-orange-500/20"
             >
               <PlusCircle size={20} /> Create New List
             </button>
@@ -119,9 +119,9 @@ export default function PlaylistsPage() {
           <div className="p-8 bg-orange-500/10 rounded-full mb-8">
             <Lock className="text-orange-500" size={64} />
           </div>
-          <h2 className="text-3xl font-black uppercase italic tracking-tighter mb-4 text-white">Access Restricted</h2>
-          <p className="text-zinc-500 font-bold mb-8 max-w-xs">Sign in to Zabus Africa to create and manage your personal sound collections.</p>
-          <Link href="/login" className="bg-white text-black font-black px-16 py-5 rounded-2xl uppercase tracking-widest text-xs hover:bg-orange-500 transition-all">
+          <h2 className="text-base font-bold tracking-tight mb-4 text-white">Access Restricted</h2>
+          <p className="text-zinc-400 font-normal text-xs mb-8 max-w-xs">Sign in to Zabus Africa to create and manage your personal sound collections.</p>
+          <Link href="/login" className="bg-white text-black font-semibold px-16 py-5 rounded-2xl tracking-wide text-xs hover:bg-orange-500 transition-all">
             Login Now
           </Link>
         </div>
@@ -131,9 +131,9 @@ export default function PlaylistsPage() {
           <div className="flex justify-between items-center mb-10">
             <button 
               onClick={() => setSelectedPlaylist(null)} 
-              className="flex items-center gap-3 text-zinc-500 font-black uppercase text-[11px] hover:text-orange-500 transition-colors bg-zinc-900/50 px-5 py-3 rounded-full border border-white/5"
+              className="flex items-center gap-3 text-zinc-400 font-medium text-xs hover:text-orange-500 transition-colors bg-zinc-900/50 px-5 py-3 rounded-full border border-white/5"
             >
-              <ChevronLeft size={18} /> BACK TO COLLECTIONS
+              <ChevronLeft size={18} /> Back to Collections
             </button>
           </div>
 
@@ -145,34 +145,34 @@ export default function PlaylistsPage() {
               <ListMusic size={80} className="text-orange-500 relative z-10" />
             </div>
             <div className="flex-1">
-              <span className="text-orange-500 font-black uppercase tracking-[0.4em] text-[10px]">Playlist</span>
-              <h2 className="text-7xl font-black italic uppercase text-white mb-4 tracking-tighter leading-none">
+              <span className="text-orange-500 font-semibold tracking-wide text-xs">Playlist</span>
+              <h2 className="text-xl font-bold text-white mb-4 tracking-tight leading-tight">
                 {selectedPlaylist.title}
               </h2>
-              <p className="text-zinc-500 font-bold uppercase text-sm tracking-widest">{songs.length} Tracks Mixed by You</p>
+              <p className="text-zinc-400 font-normal text-xs">{songs.length} Tracks Mixed by You</p>
             </div>
           </div>
 
           {loading ? (
-            <div className="flex items-center gap-4 text-orange-500 font-black italic animate-pulse py-20 justify-center">
+            <div className="flex items-center gap-4 text-orange-500 font-medium text-xs animate-pulse py-20 justify-center">
               <div className="h-2 w-2 bg-orange-500 rounded-full animate-bounce" />
-              SYNCHRONIZING AUDIO...
+              Synchronizing audio...
             </div>
           ) : songs.length === 0 ? (
             <div className="text-center py-32 bg-zinc-900/10 rounded-[4rem] border-2 border-dashed border-white/5">
-              <p className="text-zinc-600 font-black italic uppercase tracking-widest mb-8">THIS COLLECTION IS EMPTY</p>
+              <p className="text-zinc-400 font-normal text-xs mb-8">This collection is empty</p>
               <Link 
                 href="/" 
-                className="bg-orange-500 text-black font-black px-10 py-4 rounded-2xl uppercase tracking-widest text-xs hover:bg-white transition-all inline-block"
+                className="bg-orange-500 text-black font-semibold px-10 py-4 rounded-2xl tracking-wide text-xs hover:bg-white transition-all inline-block"
               >
-                DISCOVER MUSIC
+                Discover Music
               </Link>
             </div>
           ) : (
             <div className="grid gap-3">
               {songs.map((song, index) => (
                 <div key={song.id} className="flex items-center gap-6 bg-zinc-900/20 p-5 rounded-[2rem] border border-white/5 hover:border-orange-500/30 transition-all group relative overflow-hidden">
-                  <span className="text-zinc-800 font-black italic w-8 text-2xl group-hover:text-orange-500/20 transition-colors">{index + 1}</span>
+                  <span className="text-zinc-500 font-medium w-8 text-xs group-hover:text-orange-500 transition-colors">{index + 1}</span>
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl shadow-lg">
                     <img src={song.cover_url} className="h-full w-full object-cover" alt="" />
                     <button 
@@ -183,10 +183,10 @@ export default function PlaylistsPage() {
                     </button>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-black uppercase italic text-xl truncate text-white">{song.title}</p>
-                    <p className="text-[10px] text-zinc-500 uppercase font-black tracking-widest">{song.artist_name}</p>
+                    <p className="font-semibold text-xs truncate text-white">{song.title}</p>
+                    <p className="text-xs text-zinc-400 font-normal truncate">{song.artist_name}</p>
                   </div>
-                  <div className="hidden md:block text-zinc-600 font-black text-xs italic uppercase mr-10">
+                  <div className="hidden md:block text-zinc-400 font-normal text-xs mr-10">
                     {song.duration || "3:45"}
                   </div>
                 </div>
@@ -209,8 +209,8 @@ export default function PlaylistsPage() {
               <div className="aspect-square w-20 bg-orange-500/10 rounded-2xl mb-8 flex items-center justify-center group-hover:bg-orange-500 group-hover:scale-110 transition-all duration-500">
                 <ListMusic size={32} className="text-orange-500 group-hover:text-black" />
               </div>
-              <h3 className="font-black uppercase italic tracking-tighter text-2xl mb-2 text-white leading-tight">{playlist.title}</h3>
-              <p className="text-zinc-600 text-[10px] font-black uppercase tracking-[0.2em]">View Tracks</p>
+              <h3 className="font-semibold tracking-tight text-xs mb-2 text-white leading-snug truncate">{playlist.title}</h3>
+              <p className="text-zinc-400 text-xs font-normal">View Tracks</p>
             </div>
           ))}
         </div>
@@ -220,11 +220,11 @@ export default function PlaylistsPage() {
           <div className="mb-8 p-8 bg-zinc-800/50 rounded-full text-orange-500">
              <PlusCircle size={60} strokeWidth={1} />
           </div>
-          <h2 className="text-4xl font-black uppercase italic tracking-tighter mb-4 text-white">Your library is empty</h2>
-          <p className="text-zinc-500 font-bold mb-10 uppercase text-xs tracking-widest">Start your journey by creating a custom collection</p>
+          <h2 className="text-base font-bold tracking-tight mb-4 text-white">Your library is empty</h2>
+          <p className="text-zinc-400 font-normal mb-10 text-xs">Start your journey by creating a custom collection</p>
           <button 
             onClick={() => setIsModalOpen(true)} 
-            className="bg-orange-500 text-black font-black px-16 py-5 rounded-2xl uppercase text-xs tracking-widest shadow-xl shadow-orange-500/20 hover:bg-white transition-all"
+            className="bg-orange-500 text-black font-semibold px-16 py-5 rounded-2xl text-xs tracking-wide shadow-xl shadow-orange-500/20 hover:bg-white transition-all"
           >
             Create Playlist
           </button>
@@ -239,22 +239,22 @@ export default function PlaylistsPage() {
               <X size={32} />
             </button>
             <div className="mb-10 text-center">
-              <span className="text-orange-500 font-black uppercase tracking-[0.5em] text-[10px] block mb-4">New Collection</span>
-              <h2 className="text-4xl font-black italic uppercase tracking-tighter text-white">Name Your Sound</h2>
+              <span className="text-orange-500 font-semibold tracking-wide text-xs block mb-4">New Collection</span>
+              <h2 className="text-base font-bold tracking-tight text-white">Name Your Sound</h2>
             </div>
             <input 
               autoFocus 
-              className="w-full bg-black/50 border border-white/10 p-6 rounded-3xl mb-8 outline-none focus:border-orange-500 text-white font-black text-2xl uppercase placeholder:text-zinc-800 text-center italic tracking-tighter" 
-              placeholder="E.G. GYM PUMP" 
+              className="w-full bg-black/50 border border-white/10 p-6 rounded-3xl mb-8 outline-none focus:border-orange-500 text-white font-medium text-xs placeholder:text-zinc-600 text-center tracking-normal" 
+              placeholder="e.g. Gym Pump" 
               value={newPlaylistTitle} 
               onChange={(e) => setNewPlaylistTitle(e.target.value)} 
             />
             <button 
               onClick={handleCreatePlaylist} 
               disabled={creating} 
-              className="w-full bg-orange-500 text-black font-black py-6 rounded-[2rem] uppercase text-sm tracking-[0.2em] hover:bg-white transition-all disabled:opacity-50 shadow-xl shadow-orange-500/10"
+              className="w-full bg-orange-500 text-black font-semibold py-6 rounded-[2rem] text-xs tracking-wide hover:bg-white transition-all disabled:opacity-50 shadow-xl shadow-orange-500/10"
             >
-              {creating ? "INITIALIZING..." : "CONFIRM CREATION"}
+              {creating ? "Initializing..." : "Confirm Creation"}
             </button>
           </div>
         </div>

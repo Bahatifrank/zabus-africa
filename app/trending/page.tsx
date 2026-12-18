@@ -28,8 +28,8 @@ export default function TrendingPage() {
           <Flame className="text-white" size={28} />
         </div>
         <div>
-          <h1 className="text-4xl font-black italic uppercase tracking-tighter text-white">Trending Now</h1>
-          <p className="text-zinc-500 font-bold text-xs uppercase tracking-widest">The hottest sounds in Africa right now</p>
+          <h1 className="text-xl font-bold tracking-tight text-white">Trending Now</h1>
+          <p className="text-zinc-400 font-normal text-xs">The hottest sounds in Africa right now</p>
         </div>
       </div>
 
@@ -48,11 +48,11 @@ export default function TrendingPage() {
                 </div>
               </div>
               <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
-                <span className="text-orange-500 font-black text-xs"># {index + 1}</span>
+                <span className="text-orange-500 font-semibold text-xs"># {index + 1}</span>
               </div>
             </div>
-            <h3 className="text-white font-bold truncate uppercase italic tracking-tight">{song.title}</h3>
-            <p className="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mt-1">{song.artist_name}</p>
+            <h3 className="text-white font-semibold text-sm truncate">{song.title}</h3>
+            <p className="text-zinc-400 text-xs font-normal truncate mt-1">{song.artist_name}</p>
           </div>
         ))}
       </div>

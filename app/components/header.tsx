@@ -53,7 +53,7 @@ export default function Header() {
   return (
     <header className="fixed top-0 left-0 right-0 h-16 bg-black border-b border-white/5 z-[100] px-6 flex items-center justify-between">
       <div className="flex items-center gap-2 min-w-fit">
-        <span className="text-orange-500 font-black italic text-xl tracking-tighter uppercase">ZabusAfrica</span>
+        <span className="text-orange-500 font-bold text-lg tracking-tight">ZabusAfrica</span>
       </div>
 
       <div ref={searchRef} className="relative w-full max-w-xl mx-auto px-4">
@@ -70,7 +70,7 @@ export default function Header() {
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setIsFocused(true)}
             placeholder="Search Artists, Songs, Live EPL..."
-            className="w-full bg-zinc-900 border border-white/10 rounded-full py-2 pl-12 pr-10 text-sm text-white focus:outline-none focus:border-orange-500/50 transition-all placeholder:text-zinc-600"
+            className="w-full bg-zinc-900 border border-white/10 rounded-full py-2 pl-12 pr-10 text-xs text-white focus:outline-none focus:border-orange-500/50 transition-all placeholder:text-zinc-500"
           />
         </div>
 
@@ -99,10 +99,10 @@ export default function Header() {
                           )}
                         </div>
                         <div className="text-left">
-                          <p className="text-sm font-bold text-white group-hover:text-orange-500 transition-colors">
+                          <p className="text-xs font-semibold text-white group-hover:text-orange-500 transition-colors">
                             {item.title}
                           </p>
-                          <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">
+                          <p className="text-xs text-zinc-400 font-normal">
                             {item.artist_name}
                           </p>
                         </div>
@@ -110,7 +110,7 @@ export default function Header() {
                       
                       <div className="flex items-center gap-3">
                         {item.media_type === 'live' && (
-                          <span className="text-[8px] bg-red-600 px-1.5 py-0.5 rounded text-white font-bold animate-pulse uppercase">Live</span>
+                          <span className="text-xs bg-red-600 px-1.5 py-0.5 rounded text-white font-semibold animate-pulse">Live</span>
                         )}
                         <Play size={14} className="text-zinc-600 group-hover:text-white" />
                       </div>
@@ -118,7 +118,7 @@ export default function Header() {
                   ))
                 ) : !isLoading && (
                   <div className="p-10 text-center">
-                    <p className="text-zinc-500 text-sm italic font-medium">no title found! "{query}"</p>
+                    <p className="text-zinc-400 text-xs font-normal">no title found! "{query}"</p>
                   </div>
                 )}
               </div>
