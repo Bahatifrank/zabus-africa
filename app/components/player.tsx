@@ -47,6 +47,7 @@ function saveBlob(blob: Blob, filename: string) {
 const BAR_REVEAL_ZONE_PX = 30;    // thin strip at the very bottom edge of the screen that reveals the bar
 const BAR_FIRST_HIDE_MS = 3000;   // how long the bar stays visible when a song starts
 const BAR_LEAVE_HIDE_MS = 800;    // how long after the cursor leaves the zone before the bar slides down
+const FS_CONTROLS_HIDE_MS = 3000; // fullscreen: how long the overlay bar stays up after a tap
 
 export default function Player() {
   const { 
@@ -101,9 +102,31 @@ export default function Player() {
   const keepBarOpenRef = useRef(false);
   const barRef = useRef<HTMLDivElement>(null);
 
+  // Fullscreen overlay controls (tap the video to show / hide)
+  const [showFsControls, setShowFsControls] = useState(true);
+  const fsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const pokeFsControls = useCallback(() => {
+    setShowFsControls(true);
+    if (fsTimer.current) clearTimeout(fsTimer.current);
+    fsTimer.current = setTimeout(() => setShowFsControls(false), FS_CONTROLS_HIDE_MS);
+  }, []);
+
   const activeMediaUrl = currentSong?.audio_url || currentSong?.media_url;
 
+  // The bar stays up in fullscreen while controls are shown or a download menu is open
+  const fsBarVisible = !isFullscreen || showFsControls || showDownloadMenu || isDownloading;
+
   useEffect(() => { setMounted(true); }, []);
+
+  // Fullscreen controls: show on entering fullscreen, then fade after a few seconds
+  useEffect(() => {
+    if (isFullscreen) pokeFsControls();
+    else setShowFsControls(true);
+    return () => {
+      if (fsTimer.current) clearTimeout(fsTimer.current);
+    };
+  }, [isFullscreen, pokeFsControls]);
 
   // Close download menu when clicking outside
   useEffect(() => {
@@ -643,7 +666,7 @@ export default function Player() {
   return createPortal(
     <div ref={containerRef}>
       <AnimatePresence>
-        {(isExpanded && !isMiniPlayer) && (
+        {(isExpanded && !isMiniPlayer && !isFullscreen) && (
           <motion.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black z-[99999990] flex flex-col h-dvh w-screen overflow-hidden pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-28"
@@ -750,6 +773,13 @@ export default function Player() {
       {/* Floating Video Window */}
       <div 
         onClick={(e) => {
+            if (isFullscreen) {
+                // In fullscreen a tap shows / hides the controls instead of pausing
+                e.stopPropagation();
+                if (showFsControls) setShowFsControls(false);
+                else pokeFsControls();
+                return;
+            }
             if (isMiniPlayer) {
                 setIsMiniPlayer(false);
                 setIsExpanded(true);
@@ -760,7 +790,7 @@ export default function Player() {
         onDoubleClick={toggleFullscreen}
         className={`fixed transition-all duration-300 ease-in-out cursor-pointer group shadow-2xl overflow-hidden ${
           isFullscreen
-          ? 'fixed inset-0 z-[99999998] w-full h-full rounded-none'
+          ? 'fixed inset-0 z-[99999998] w-full h-full rounded-none bg-black'
           : isMiniPlayer 
             ? `z-[99999998] ${isBarHidden ? 'bottom-4' : 'bottom-[calc(9.5rem+env(safe-area-inset-bottom))] lg:bottom-24'} right-4 md:right-8 w-44 md:w-80 aspect-video rounded-xl border-2 border-orange-500/80 bg-black shadow-orange-500/10 shadow-2xl` 
             : isExpanded 
@@ -783,20 +813,22 @@ export default function Player() {
           playsInline
         />
 
-        {/* Fullscreen button lives on the video itself */}
+        {/* Fullscreen button lives on the video itself (top-right while fullscreen so the bar never covers it) */}
         {(!isMiniPlayer || isFullscreen) && (
           <button
             onClick={toggleFullscreen}
             onDoubleClick={(e) => e.stopPropagation()}
             aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-            className="absolute bottom-2 right-2 z-10 rounded-full bg-black/60 p-2 text-white backdrop-blur hover:bg-orange-500 transition-colors"
+            className={`absolute z-10 rounded-full bg-black/60 p-2 text-white backdrop-blur hover:bg-orange-500 transition-all ${
+              isFullscreen ? "top-3 right-3" : "bottom-2 right-2"
+            } ${isFullscreen && !fsBarVisible ? "opacity-0 pointer-events-none" : ""}`}
           >
             {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
           </button>
         )}
         
         {isMiniPlayer && (
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-between p-3 pointer-events-none">
+          <div className="absolute inset-0 bg-black/40 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity flex items-center justify-between p-2 pointer-events-none">
             <span className="text-xs text-white font-semibold bg-black/70 px-2 py-1 rounded">Expand</span>
             <button 
               onClick={(e) => {
@@ -812,25 +844,34 @@ export default function Player() {
           </div>
         )}
 
-        {!isMiniPlayer && (
+        {!isMiniPlayer && !isFullscreen && (
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20 pointer-events-none">
             {isPlaying ? <Pause size={48} className="text-white/50" /> : <Play size={48} className="text-white/50" />}
           </div>
         )}
       </div>
 
-      {/* Persistent Audio Bar (sits above the phone tab bar; slides down when idle on desktop) */}
+      {/* Persistent Audio Bar.
+          Normal: sits above the phone tab bar; slides down when idle on desktop.
+          Fullscreen: overlays the bottom of the video and fades after a few seconds; tap the video to bring it back. */}
       <div
         ref={barRef}
         onFocusCapture={() => setIsBarHidden(false)}
-        className={`fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-0 left-0 right-0 h-20 md:h-24 bg-black/95 border-t border-white/10 px-4 md:px-6 flex items-center justify-between z-[99999999] backdrop-blur-xl transition-transform duration-300 ease-in-out ${isFullscreen ? "hidden" : ""} ${
-          isBarHidden ? "translate-y-[calc(100%-3px)]" : "translate-y-0"
+        onPointerDown={() => { if (isFullscreen) pokeFsControls(); }}
+        className={`fixed left-0 right-0 h-20 md:h-24 bg-black/80 border-t border-white/10 px-4 md:px-6 flex items-center justify-between z-[99999999] backdrop-blur-xl transition-transform duration-300 ease-in-out ${
+          isFullscreen
+            ? "bottom-0 pb-[env(safe-area-inset-bottom)]"
+            : "bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-0"
+        } ${
+          isFullscreen
+            ? (fsBarVisible ? "translate-y-0" : "translate-y-full")
+            : (isBarHidden ? "translate-y-[calc(100%-3px)]" : "translate-y-0")
         }`}
       >
         {/* Thin progress line that stays visible while the bar is tucked away */}
         <div
           className={`absolute top-0 left-0 h-[3px] bg-orange-500 transition-opacity duration-300 pointer-events-none ${
-            isBarHidden ? "opacity-100" : "opacity-0"
+            isBarHidden && !isFullscreen ? "opacity-100" : "opacity-0"
           }`}
           style={{ width: `${(currentTime / (duration || 1)) * 100}%` }}
         />
@@ -1011,7 +1052,11 @@ export default function Player() {
                 </p>
                 <Link 
                   href="/login" 
-                  onClick={() => setShowAuthModal(false)}
+                  onClick={() => {
+                    setShowAuthModal(false);
+                    setIsExpanded(false);    // close the full-screen player so the login page is visible
+                    setIsMiniPlayer(false);  // and hide the floating video; music keeps playing in the bar
+                  }}
                   className="block w-full bg-white text-black font-semibold text-xs tracking-wide py-4 rounded-xl hover:bg-orange-500 hover:text-white transition-all text-center"
                 >
                   Sign In Now
