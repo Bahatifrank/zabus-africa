@@ -6,7 +6,7 @@ import { createClient } from "@/utils/supabase/client";
 import { 
   Home, TrendingUp, Users, Music, Bookmark, Mail, 
   Tv, Upload, Settings, Loader2, LogIn,
-  Image as ImageIcon, ChevronDown, X, LayoutDashboard, Menu
+  Image as ImageIcon, ChevronDown, X, LayoutDashboard
 } from "lucide-react";
 
 const GENRES = [
@@ -52,6 +52,12 @@ export default function Sidebar() {
 
     return () => subscription.unsubscribe();
   }, [supabase]);
+
+  useEffect(() => {
+    const toggle = () => setIsOpen((o) => !o);
+    window.addEventListener("toggle-sidebar", toggle);
+    return () => window.removeEventListener("toggle-sidebar", toggle);
+  }, []);
 
   async function handleUploadSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -117,21 +123,6 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Mobile Header Bar */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-black border-b border-white/5 flex items-center justify-between px-4 z-40">
-        <Link href="/">
-          <h1 className="text-orange-500 font-black italic tracking-tighter uppercase text-lg">
-            ZABUS-AFRICA
-          </h1>
-        </Link>
-        <button 
-          onClick={() => setIsOpen(!isOpen)}
-          className="text-white p-2 rounded-lg hover:bg-zinc-900 transition-colors"
-        >
-          {isOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </div>
-
       {/* Mobile Backdrop Overlay */}
       {isOpen && (
         <div 
@@ -143,9 +134,9 @@ export default function Sidebar() {
       {/* Responsive Drawer Sidebar */}
       <div
         className={`
-          fixed top-0 left-0 z-50 h-screen w-[82%] max-w-[320px] bg-[#181818] 
+          fixed top-0 left-0 z-50 h-dvh w-[82%] max-w-[320px] bg-[#181818] 
           transition-transform duration-300 lg:translate-x-0 lg:static lg:w-[260px] 
-          flex flex-col p-6 select-none flex-shrink-0 overflow-y-auto custom-scrollbar
+          flex flex-col p-6 pb-44 lg:pb-6 select-none flex-shrink-0 overflow-y-auto custom-scrollbar
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
         `}
       >

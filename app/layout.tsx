@@ -1,14 +1,23 @@
 import Sidebar from "./components/sidebar";
 import Header from "./components/header";
 import Player from "./components/player";
+import MobileNav from "./components/MobileNav";
 import ThemeProvider from "./components/ThemeProvider";
 import { Inter } from "next/font/google";
+import type { Viewport } from "next";
 import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#000000",
+};
 
 export default function RootLayout({
   children,
@@ -18,45 +27,36 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.className} bg-black text-white antialiased overflow-hidden`}
+        className={`${inter.className} h-dvh bg-black text-white antialiased overflow-hidden`}
       >
         <ThemeProvider>
-          <div className="flex h-screen w-full">
-
-            {/* Sidebar */}
+          <div className="flex h-dvh w-full">
+            {/* Sidebar: static on lg+, slide-in drawer below lg */}
             <Sidebar />
 
-            {/* Main Content */}
-            <div className="flex flex-col flex-1 min-w-0">
-
-              {/* Header */}
+            <div className="flex flex-col flex-1 min-w-0 h-full">
               <Header />
 
-              {/* Scrollable Content */}
+              {/* Phones: clear tab bar (4rem) + player bar (5rem) */}
               <main
                 className="
-                  flex-1
-                  overflow-y-auto
+                  flex-1 min-h-0 overflow-y-auto overscroll-contain
                   pt-16
-                  pb-28
-                  px-4
-                  sm:px-5
-                  md:px-6
-                  lg:px-8
+                  pb-[calc(10rem+env(safe-area-inset-bottom))]
+                  lg:pb-28
+                  px-4 sm:px-5 md:px-6 lg:px-8
                 "
               >
                 {children}
               </main>
-
             </div>
-
           </div>
 
-          {/* Music Player */}
-          <div className="fixed bottom-0 left-0 right-0 z-50">
-            <Player />
-          </div>
+          {/* Phone-only bottom tabs */}
+          <MobileNav />
 
+          {/* Player portals itself to <body> */}
+          <Player />
         </ThemeProvider>
       </body>
     </html>

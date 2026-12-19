@@ -211,10 +211,15 @@ export default function Player() {
     };
   }, [currentSong?.id]);
 
-  // Sync fullscreen status
+  // Sync fullscreen status (also unlocks orientation when the user exits
+  // with the system swipe gesture instead of our button)
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
+      const active = !!document.fullscreenElement;
+      setIsFullscreen(active);
+      if (!active) {
+        try { (screen.orientation as any)?.unlock?.(); } catch {}
+      }
     };
 
     document.addEventListener("fullscreenchange", handleFullscreenChange);
@@ -405,23 +410,25 @@ export default function Player() {
     setIsPlaying(!isPlaying);
   };
 
-  const toggleFullscreen = (e?: React.MouseEvent) => {
+  // Fullscreen + auto-landscape.
+  // Orientation lock works on Android Chrome only; it is silently skipped
+  // on browsers that don't support it (e.g. iPhone Safari).
+  const toggleFullscreen = async (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    const targetElement = containerRef.current || document.documentElement;
-
-    if (!document.fullscreenElement) {
-      if (targetElement.requestFullscreen) {
-        targetElement.requestFullscreen();
-      } else if ((targetElement as any).webkitRequestFullscreen) {
-        (targetElement as any).webkitRequestFullscreen();
+    const el: any = containerRef.current || document.documentElement;
+    try {
+      if (!document.fullscreenElement) {
+        await (el.requestFullscreen?.() ?? el.webkitRequestFullscreen?.());
+        try {
+          await (screen.orientation as any)?.lock?.("landscape");
+        } catch {
+          /* orientation lock unsupported: fullscreen still works */
+        }
+      } else {
+        try { (screen.orientation as any)?.unlock?.(); } catch {}
+        await (document.exitFullscreen?.() ?? (document as any).webkitExitFullscreen?.());
       }
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-      } else if ((document as any).webkitExitFullscreen) {
-        (document as any).webkitExitFullscreen();
-      }
-    }
+    } catch {}
   };
 
   const handleEnded = () => {
@@ -639,7 +646,7 @@ export default function Player() {
         {(isExpanded && !isMiniPlayer) && (
           <motion.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black z-[99999990] flex flex-col h-screen w-screen overflow-hidden pb-24 md:pb-28"
+            className="fixed inset-0 bg-black z-[99999990] flex flex-col h-dvh w-screen overflow-hidden pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-28"
           >
             {/* Header */}
             <div className="h-16 px-4 md:px-6 flex items-center justify-between bg-zinc-950 border-b border-white/5 flex-shrink-0">
@@ -755,7 +762,7 @@ export default function Player() {
           isFullscreen
           ? 'fixed inset-0 z-[99999998] w-full h-full rounded-none'
           : isMiniPlayer 
-            ? `z-[99999998] ${isBarHidden ? 'bottom-4' : 'bottom-24'} right-4 md:right-8 w-64 md:w-80 aspect-video rounded-xl border-2 border-orange-500/80 bg-black shadow-orange-500/10 shadow-2xl` 
+            ? `z-[99999998] ${isBarHidden ? 'bottom-4' : 'bottom-[calc(9.5rem+env(safe-area-inset-bottom))] lg:bottom-24'} right-4 md:right-8 w-44 md:w-80 aspect-video rounded-xl border-2 border-orange-500/80 bg-black shadow-orange-500/10 shadow-2xl` 
             : isExpanded 
               ? 'z-[99999995] top-[80px] left-4 right-4 lg:left-[48px] lg:right-auto w-[calc(100%-32px)] lg:w-[calc(75%-72px)] h-auto aspect-video rounded-2xl md:rounded-3xl opacity-100' 
               : 'z-[-1] bottom-24 left-6 w-0 h-0 opacity-0 pointer-events-none'
@@ -772,9 +779,21 @@ export default function Player() {
           onTimeUpdate={() => setCurrentTime(mediaRef.current?.currentTime || 0)}
           onLoadedMetadata={() => setDuration(mediaRef.current?.duration || 0)}
           onEnded={handleEnded}
-          className={`w-full h-full object-cover bg-transparent transition-opacity duration-500 ${isLoading ? 'opacity-30' : 'opacity-100'}`}
+          className={`w-full h-full ${isFullscreen ? "object-contain" : "object-cover"} bg-transparent transition-opacity duration-500 ${isLoading ? 'opacity-30' : 'opacity-100'}`}
           playsInline
         />
+
+        {/* Fullscreen button lives on the video itself */}
+        {(!isMiniPlayer || isFullscreen) && (
+          <button
+            onClick={toggleFullscreen}
+            onDoubleClick={(e) => e.stopPropagation()}
+            aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+            className="absolute bottom-2 right-2 z-10 rounded-full bg-black/60 p-2 text-white backdrop-blur hover:bg-orange-500 transition-colors"
+          >
+            {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+          </button>
+        )}
         
         {isMiniPlayer && (
           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-between p-3 pointer-events-none">
@@ -800,11 +819,11 @@ export default function Player() {
         )}
       </div>
 
-      {/* Persistent Audio Bar (slides down when idle, slides up when the cursor reaches the bottom edge) */}
+      {/* Persistent Audio Bar (sits above the phone tab bar; slides down when idle on desktop) */}
       <div
         ref={barRef}
         onFocusCapture={() => setIsBarHidden(false)}
-        className={`fixed bottom-0 left-0 right-0 h-20 md:h-24 bg-black/95 border-t border-white/10 px-4 md:px-6 flex items-center justify-between z-[99999999] backdrop-blur-xl transition-transform duration-300 ease-in-out ${
+        className={`fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-0 left-0 right-0 h-20 md:h-24 bg-black/95 border-t border-white/10 px-4 md:px-6 flex items-center justify-between z-[99999999] backdrop-blur-xl transition-transform duration-300 ease-in-out ${isFullscreen ? "hidden" : ""} ${
           isBarHidden ? "translate-y-[calc(100%-3px)]" : "translate-y-0"
         }`}
       >
@@ -901,7 +920,7 @@ export default function Player() {
           </div>
         </div>
 
-        {/* Right Controls Bar */}
+        {/* Right Controls Bar (fullscreen buttons moved onto the video) */}
         <div className="w-[15%] sm:w-[22%] md:w-[30%] flex justify-end items-center gap-2 md:gap-4">
             {/* Download button with MP3 / MP4 switcher */}
             <div ref={downloadMenuRef} className="relative">
@@ -947,14 +966,6 @@ export default function Player() {
               )}
             </div>
 
-            <button 
-                onClick={toggleFullscreen}
-                className="hidden md:block transition-colors text-zinc-500 hover:text-orange-500"
-                title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
-            >
-                {isFullscreen ? <Minimize2 size={18} className="text-orange-500" /> : <Maximize2 size={18} />}
-            </button>
-
             <div className="hidden md:flex items-center">
                 <Volume2 size={18} className="text-orange-500 mr-2" />
                 <input 
@@ -967,10 +978,6 @@ export default function Player() {
                   className="w-16 lg:w-24 accent-orange-500 cursor-pointer" 
                 />
             </div>
-            
-            <button onClick={toggleFullscreen} className="md:hidden text-zinc-400 hover:text-orange-500">
-                {isFullscreen ? <Minimize2 size={18} className="text-orange-500" /> : <Maximize2 size={18} />}
-            </button>
         </div>
       </div>
 
