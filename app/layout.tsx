@@ -3,13 +3,14 @@ import Header from "./components/header";
 import Player from "./components/player";
 import MobileNav from "./components/MobileNav";
 import ThemeProvider from "./components/ThemeProvider";
-import { Inter } from "next/font/google";
+import { Roboto } from "next/font/google";
 import type { Viewport } from "next";
 import "./globals.css";
 
-const inter = Inter({
+const roboto = Roboto({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "700", "900"],
+  variable: "--font-roboto",
 });
 
 export const viewport: Viewport = {
@@ -25,9 +26,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={roboto.variable}>
       <body
-        className={`${inter.className} h-dvh bg-black text-white antialiased overflow-hidden`}
+        className="font-sans h-dvh bg-black text-white antialiased overflow-hidden"
       >
         <ThemeProvider>
           <div className="flex h-dvh w-full">
