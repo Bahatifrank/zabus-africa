@@ -105,6 +105,7 @@ export default function Player() {
   // Fullscreen overlay controls (tap the video to show / hide)
   const [showFsControls, setShowFsControls] = useState(true);
   const fsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [fsFill, setFsFill] = useState(false); // fullscreen: false = fit (no crop), true = fill (crop to cover)
 
   const pokeFsControls = useCallback(() => {
     setShowFsControls(true);
@@ -114,8 +115,14 @@ export default function Player() {
 
   const activeMediaUrl = currentSong?.audio_url || currentSong?.media_url;
 
-  // The bar stays up in fullscreen while controls are shown or a download menu is open
-  const fsBarVisible = !isFullscreen || showFsControls || showDownloadMenu || isDownloading;
+  const fsBarVisible = !isFullscreen || showFsControls;
+
+  const fmt = (sec: number) => {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    const m = Math.floor(sec / 60);
+    const r = Math.floor(sec % 60).toString().padStart(2, "0");
+    return `${m}:${r}`;
+  };
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -809,24 +816,22 @@ export default function Player() {
           onTimeUpdate={() => setCurrentTime(mediaRef.current?.currentTime || 0)}
           onLoadedMetadata={() => setDuration(mediaRef.current?.duration || 0)}
           onEnded={handleEnded}
-          className={`w-full h-full ${isFullscreen ? "object-contain" : "object-cover"} bg-transparent transition-opacity duration-500 ${isLoading ? 'opacity-30' : 'opacity-100'}`}
+          className={`w-full h-full ${isFullscreen && !fsFill ? "object-contain" : "object-cover"} bg-transparent transition-opacity duration-500 ${isLoading ? 'opacity-30' : 'opacity-100'}`}
           playsInline
         />
 
-        {/* Fullscreen button lives on the video itself (top-right while fullscreen so the bar never covers it) */}
-        {(!isMiniPlayer || isFullscreen) && (
+        {/* Fullscreen button lives on the video itself (in fullscreen the overlay has its own exit button) */}
+        {!isMiniPlayer && !isFullscreen && (
           <button
             onClick={toggleFullscreen}
             onDoubleClick={(e) => e.stopPropagation()}
-            aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-            className={`absolute z-10 rounded-full bg-black/60 p-2 text-white backdrop-blur hover:bg-orange-500 transition-all ${
-              isFullscreen ? "top-3 right-3" : "bottom-2 right-2"
-            } ${isFullscreen && !fsBarVisible ? "opacity-0 pointer-events-none" : ""}`}
+            aria-label="Fullscreen"
+            className="absolute bottom-2 right-2 z-10 rounded-full bg-black/60 p-2 text-white backdrop-blur hover:bg-orange-500 transition-colors"
           >
-            {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+            <Maximize2 size={18} />
           </button>
         )}
-        
+
         {isMiniPlayer && (
           <div className="absolute inset-0 bg-black/40 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity flex items-center justify-between p-2 pointer-events-none">
             <span className="text-xs text-white font-semibold bg-black/70 px-2 py-1 rounded">Expand</span>
@@ -851,21 +856,91 @@ export default function Player() {
         )}
       </div>
 
+      {/* Fullscreen overlay controls (YouTube-style): title + exit on top, transport in the middle, seek bar at the bottom.
+          The container ignores pointer events so taps on empty areas reach the video (which toggles the controls). */}
+      {isFullscreen && (() => {
+        const pe = fsBarVisible ? "pointer-events-auto" : "pointer-events-none";
+        return (
+          <div
+            onPointerDown={pokeFsControls}
+            className={`fixed inset-0 z-[99999999] pointer-events-none transition-opacity duration-300 ${
+              fsBarVisible ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/70 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 to-transparent" />
+
+            {/* Top row */}
+            <div className="absolute inset-x-0 top-0 flex items-center gap-3 pt-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-white">{currentSong.title}</p>
+                <p className="truncate text-xs text-zinc-300">{currentSong.artist_name}</p>
+              </div>
+              <button
+                onClick={() => { setFsFill(!fsFill); pokeFsControls(); }}
+                className={`${pe} rounded-full bg-black/50 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-orange-500`}
+              >
+                {fsFill ? "Fit" : "Fill"}
+              </button>
+              <button
+                onClick={toggleFullscreen}
+                aria-label="Exit fullscreen"
+                className={`${pe} rounded-full bg-black/50 p-2 text-white backdrop-blur transition-colors hover:bg-orange-500`}
+              >
+                <Minimize2 size={18} />
+              </button>
+            </div>
+
+            {/* Centre transport */}
+            <div className="absolute inset-0 flex items-center justify-center gap-10 sm:gap-16">
+              <button onClick={playPrevious} aria-label="Previous" className={`${pe} rounded-full bg-black/40 p-3 text-white backdrop-blur`}>
+                <SkipBack size={22} fill="white" />
+              </button>
+              <button
+                onClick={() => { setIsPlaying(!isPlaying); pokeFsControls(); }}
+                aria-label={isPlaying ? "Pause" : "Play"}
+                className={`${pe} rounded-full bg-black/50 p-4 text-white backdrop-blur`}
+              >
+                {isLoading ? (
+                  <Loader2 size={32} className="animate-spin" />
+                ) : isPlaying ? (
+                  <Pause size={32} fill="white" />
+                ) : (
+                  <Play size={32} fill="white" className="ml-0.5" />
+                )}
+              </button>
+              <button onClick={playNext} aria-label="Next" className={`${pe} rounded-full bg-black/40 p-3 text-white backdrop-blur`}>
+                <SkipForward size={22} fill="white" />
+              </button>
+            </div>
+
+            {/* Time + seek bar */}
+            <div className="absolute inset-x-0 bottom-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
+              <span className="text-xs font-medium tabular-nums text-white">
+                {fmt(currentTime)} / {fmt(duration)}
+              </span>
+              <input
+                type="range"
+                min="0"
+                max={duration || 0}
+                step="0.1"
+                value={currentTime}
+                onChange={(e) => { handleSeek(e); pokeFsControls(); }}
+                className={`${pe} block h-6 w-full cursor-pointer accent-orange-500`}
+              />
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Persistent Audio Bar.
           Normal: sits above the phone tab bar; slides down when idle on desktop.
           Fullscreen: overlays the bottom of the video and fades after a few seconds; tap the video to bring it back. */}
       <div
         ref={barRef}
         onFocusCapture={() => setIsBarHidden(false)}
-        onPointerDown={() => { if (isFullscreen) pokeFsControls(); }}
-        className={`fixed left-0 right-0 h-20 md:h-24 bg-black/80 border-t border-white/10 px-4 md:px-6 flex items-center justify-between z-[99999999] backdrop-blur-xl transition-transform duration-300 ease-in-out ${
-          isFullscreen
-            ? "bottom-0 pb-[env(safe-area-inset-bottom)]"
-            : "bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-0"
-        } ${
-          isFullscreen
-            ? (fsBarVisible ? "translate-y-0" : "translate-y-full")
-            : (isBarHidden ? "translate-y-[calc(100%-3px)]" : "translate-y-0")
+        className={`fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-0 left-0 right-0 h-20 md:h-24 bg-black/95 border-t border-white/10 px-4 md:px-6 flex items-center justify-between z-[99999999] backdrop-blur-xl transition-transform duration-300 ease-in-out ${isFullscreen ? "hidden" : ""} ${
+          isBarHidden ? "translate-y-[calc(100%-3px)]" : "translate-y-0"
         }`}
       >
         {/* Thin progress line that stays visible while the bar is tucked away */}
