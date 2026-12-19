@@ -462,14 +462,16 @@ export default function SettingsPage() {
                   </div>
                   <button
                     type="button"
+                    role="switch"
+                    aria-checked={item.value}
                     onClick={() => item.set(!item.value)}
-                    className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${
+                    className={`relative h-6 w-12 shrink-0 rounded-full transition-colors ${
                       item.value ? "bg-orange-500" : "bg-zinc-700"
                     }`}
                   >
                     <span
-                      className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${
-                        item.value ? "translate-x-7" : "translate-x-1"
+                      className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform ${
+                        item.value ? "translate-x-6" : "translate-x-0"
                       }`}
                     />
                   </button>

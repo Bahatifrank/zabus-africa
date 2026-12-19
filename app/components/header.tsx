@@ -1,5 +1,5 @@
 "use client";
-import { Search, Radio, Music, Play, X, Loader2 } from "lucide-react";
+import { Search, Radio, Play, Loader2 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { usePlayerStore } from "@/app/store/usePlayerStore";
 import { createClient } from "@/utils/supabase/client"; // Updated import
@@ -51,7 +51,7 @@ export default function Header() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-16 bg-black border-b border-white/5 z-[100] px-6 flex items-center justify-between">
+    <header className="fixed top-0 left-0 right-0 h-16 bg-black border-b border-white/5 z-30 px-4 md:px-6 flex items-center justify-between gap-3">
       <div className="flex items-center gap-2 min-w-fit">
         <span className="text-orange-500 font-bold text-lg tracking-tight">ZabusAfrica</span>
       </div>
@@ -69,7 +69,7 @@ export default function Header() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setIsFocused(true)}
-            placeholder="Search Artists, Songs, Live EPL..."
+            placeholder="Search songs, artists..."
             className="w-full bg-zinc-900 border border-white/10 rounded-full py-2 pl-12 pr-10 text-xs text-white focus:outline-none focus:border-orange-500/50 transition-all placeholder:text-zinc-500"
           />
         </div>
