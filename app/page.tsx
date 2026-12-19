@@ -225,28 +225,18 @@ function SongCard({ song, queue, isLiked, onPlay, onBookmark, onAddToPlaylist }:
         </div>
       </div>
 
-      <div className="mt-2 sm:mt-3 flex items-start gap-2 sm:gap-3 px-0.5 sm:px-1">
-        <div className="h-7 w-7 sm:h-9 sm:w-9 rounded-full bg-zinc-800 border border-white/10 flex-shrink-0 overflow-hidden flex items-center justify-center">
-          <span className="text-xs font-semibold text-orange-500 uppercase">
-            {song.artist_name?.slice(0, 2) || "ZA"}
-          </span>
-        </div>
-
+      <div className="mt-2 sm:mt-3 px-0.5 sm:px-1">
         <div className="flex-1 min-w-0 pr-1 sm:pr-2">
           <h3 className="font-semibold text-xs sm:text-sm text-zinc-100 line-clamp-2 leading-tight tracking-tight mb-0.5">
             {song.title}
           </h3>
           
-          <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 text-xs text-zinc-400 font-normal">
+          <div className="flex items-center text-xs text-zinc-400 font-normal">
             <Link href={`/artists/${encodeURIComponent(song.artist_name)}`}>
-              <span className="hover:text-orange-500 transition-colors truncate block max-w-[90px] sm:max-w-[140px]">
+              <span className="hover:text-orange-500 transition-colors truncate block max-w-[160px] sm:max-w-[220px]">
                 {song.artist_name}
               </span>
             </Link>
-            <span className="text-zinc-600 text-xs">•</span>
-            <span className="text-orange-500 text-xs font-medium">
-              {song.genre || 'Mood'}
-            </span>
           </div>
         </div>
       </div>
