@@ -105,7 +105,7 @@ export default function Player() {
   // Fullscreen overlay controls (tap the video to show / hide)
   const [showFsControls, setShowFsControls] = useState(true);
   const fsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [fsFill, setFsFill] = useState(false); // fullscreen: false = fit (no crop), true = fill (crop to cover)
+  const [fsFill, setFsFill] = useState(true); // fullscreen: true = fill the whole screen (default), false = fit (no crop)
 
   const pokeFsControls = useCallback(() => {
     setShowFsControls(true);
@@ -805,6 +805,15 @@ export default function Player() {
               : 'z-[-1] bottom-24 left-6 w-0 h-0 opacity-0 pointer-events-none'
         }`}
       >
+        {/* Fit mode: blurred cover art fills the side bars instead of plain black */}
+        {isFullscreen && !fsFill && currentSong.cover_url && (
+          <img
+            src={currentSong.cover_url}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-40 blur-3xl"
+          />
+        )}
         <video 
           ref={mediaRef}
           preload="auto"
