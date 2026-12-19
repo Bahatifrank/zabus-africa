@@ -42,9 +42,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-black p-4">
-      <div className="w-full max-w-md bg-zinc-900 p-10 rounded-[2.5rem] border border-zinc-800 shadow-2xl">
-        <div className="text-center mb-10">
+    <div className="flex items-center justify-center min-h-[calc(100dvh-14rem)] lg:min-h-[calc(100dvh-11rem)] py-2">
+      <div className="w-full max-w-md bg-zinc-900 p-6 sm:p-10 rounded-3xl sm:rounded-[2.5rem] border border-zinc-800 shadow-2xl">
+        <div className="text-center mb-6 sm:mb-10">
           <h1 className="text-xl font-bold text-orange-500 tracking-tight">
             Zabus<span className="text-white">.Africa</span>
           </h1>
